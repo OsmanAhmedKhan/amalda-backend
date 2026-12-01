@@ -150,20 +150,20 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Q([Query + history[-6:]]) --> CR[Tenant-Scoped Search<br/>WHERE user_id = %s]
+    Q(["Query + history[-6:]"]) --> CR["Tenant-Scoped Search<br/>WHERE user_id = %s"]
     subgraph Weighted Clean RRF
-        CR --> DN[pgvector Cosine<br/>Top-20 Pool · 0.80]
-        CR --> BM[Clean BM25Okapi<br/>Stop-Word Filtered · 0.20]
-        DN --> RRF[RRF k=60<br/>Top-6 Evidence]
+        CR --> DN["pgvector Cosine<br/>Top-20 Pool · 0.80"]
+        CR --> BM["Clean BM25Okapi<br/>Stop-Word Filtered · 0.20"]
+        DN --> RRF["RRF k=60<br/>Top-6 Evidence"]
         BM --> RRF
     end
-    RRF --> CA[1. clause_agent]
-    CA --> RA[2. risk_agent]
-    RA --> JA[3. judge_agent<br/>14-Field JudgeDecision]
-    JA --> VA{4. verifier_agent<br/>NLI vs context[:3000]}
-    VA -->|critique != "" & attempts < 2| JA
-    VA -->|pass or attempts >= 2| TG[5. trust_gate_node<br/>Calibrate Confidence]
-    TG --> SSE([Unbuffered SSE Stream<br/>+ Audit Persistence])
+    RRF --> CA["1. clause_agent"]
+    CA --> RA["2. risk_agent"]
+    RA --> JA["3. judge_agent<br/>14-Field JudgeDecision"]
+    JA --> VA{"4. verifier_agent<br/>NLI vs context[:3000]"}
+    VA -->|"critique present & attempts < 2"| JA
+    VA -->|"pass or attempts >= 2"| TG["5. trust_gate_node<br/>Calibrate Confidence"]
+    TG --> SSE(["Unbuffered SSE Stream<br/>+ Audit Persistence"])
 ```
 
 ---
