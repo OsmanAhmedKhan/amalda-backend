@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 775" width="1200" height="775">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="775" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 4: Multi-Tenant Database Schema &amp; pgvector Evidence Model</text>
+  <text x="50" y="66" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Unified Supabase PostgreSQL Relational Tables, 768-Dim pgvector Chunks, and Private Object Storage</text>
+  <rect x="50" y="95" width="310" height="232" rx="10" fill="#131D31" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="50" y="95" width="310" height="34" rx="10" fill="url(#blueHeader)"/>
+  <text x="205" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">document_records (Multi-Tenant)</text>
+  <text x="64" y="149" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="346" y="149" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="64" y="170" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX user_id</text>
+  <text x="346" y="170" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text (NOT NULL)</text>
+  <text x="64" y="191" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX filename</text>
+  <text x="346" y="191" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(255)</text>
+  <text x="64" y="212" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX file_hash</text>
+  <text x="346" y="212" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(64)</text>
+  <text x="64" y="233" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">file_type / file_size</text>
+  <text x="346" y="233" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar / int</text>
+  <text x="64" y="254" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">status</text>
+  <text x="346" y="254" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">enum (PENDING..DONE)</text>
+  <text x="64" y="275" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">storage_path</text>
+  <text x="346" y="275" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(512)</text>
+  <text x="64" y="296" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">deleted_at / created_at</text>
+  <text x="346" y="296" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <rect x="50" y="365" width="310" height="170" rx="10" fill="#131D31" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="50" y="365" width="310" height="34" rx="10" fill="url(#blueHeader)"/>
+  <text x="205" y="387" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">analysis_jobs</text>
+  <text x="64" y="419" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="346" y="419" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="64" y="440" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">FK document_id</text>
+  <text x="346" y="440" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="64" y="461" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">status</text>
+  <text x="346" y="461" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(20)</text>
+  <text x="64" y="482" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">total / completed_chunks</text>
+  <text x="346" y="482" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="64" y="503" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">failed_chunks</text>
+  <text x="346" y="503" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="64" y="524" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">created_at</text>
+  <text x="346" y="524" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <rect x="50" y="572" width="310" height="168" rx="10" fill="#131D31" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="50" y="572" width="310" height="34" rx="10" fill="url(#blueHeader)"/>
+  <text x="205" y="594" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">work_units &amp; ingestion_jobs</text>
+  <text x="64" y="626" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="346" y="626" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="64" y="647" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">FK job_id</text>
+  <text x="346" y="647" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="64" y="668" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">chunk_index / page_start</text>
+  <text x="346" y="668" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="64" y="689" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">payload_text</text>
+  <text x="346" y="689" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text</text>
+  <text x="64" y="710" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">status / attempt_count</text>
+  <text x="346" y="710" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar / int</text>
+  <text x="64" y="731" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">error_message</text>
+  <text x="346" y="731" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text</text>
+  <rect x="435" y="95" width="310" height="130" rx="10" fill="#131D31" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="435" y="95" width="310" height="34" rx="10" fill="url(#purpleHeader)"/>
+  <text x="590" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">conversation_threads</text>
+  <text x="449" y="149" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="731" y="149" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="449" y="170" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX user_id</text>
+  <text x="731" y="170" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text (NOT NULL)</text>
+  <text x="449" y="191" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">title</text>
+  <text x="731" y="191" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(255)</text>
+  <text x="449" y="212" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">created_at</text>
+  <text x="731" y="212" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <rect x="435" y="270" width="310" height="175" rx="10" fill="#131D31" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="435" y="270" width="310" height="34" rx="10" fill="url(#purpleHeader)"/>
+  <text x="590" y="292" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">chat_messages (Dual-Tier Memory)</text>
+  <text x="449" y="324" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="731" y="324" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="449" y="345" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">FK thread_id</text>
+  <text x="731" y="345" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="449" y="366" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">role</text>
+  <text x="731" y="366" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(20)</text>
+  <text x="449" y="387" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">content</text>
+  <text x="731" y="387" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text</text>
+  <text x="449" y="408" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">citations</text>
+  <text x="731" y="408" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">jsonb</text>
+  <text x="449" y="429" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">created_at</text>
+  <text x="731" y="429" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <rect x="435" y="490" width="310" height="195" rx="10" fill="#131D31" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="435" y="490" width="310" height="34" rx="10" fill="url(#purpleHeader)"/>
+  <text x="590" y="512" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">query_audits (Telemetry)</text>
+  <text x="449" y="544" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="731" y="544" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="449" y="565" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">FK thread_id</text>
+  <text x="731" y="565" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(36)</text>
+  <text x="449" y="586" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">execution_time_ms</text>
+  <text x="731" y="586" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">float</text>
+  <text x="449" y="607" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">risk_level</text>
+  <text x="731" y="607" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">varchar(20)</text>
+  <text x="449" y="628" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">confidence_score</text>
+  <text x="731" y="628" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="449" y="649" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">audit_metadata</text>
+  <text x="731" y="649" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">jsonb</text>
+  <text x="449" y="670" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">created_at</text>
+  <text x="731" y="670" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <rect x="820" y="195" width="330" height="232" rx="10" fill="#131D31" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="820" y="195" width="330" height="34" rx="10" fill="url(#greenHeader)"/>
+  <text x="985" y="217" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">document_chunks (Supabase pgvector)</text>
+  <text x="834" y="249" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">PK id</text>
+  <text x="1136" y="249" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text (hash_key)</text>
+  <text x="834" y="270" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX user_id</text>
+  <text x="1136" y="270" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text (Tenant Scope)</text>
+  <text x="834" y="291" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">IDX filename</text>
+  <text x="1136" y="291" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text</text>
+  <text x="834" y="312" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">page_number</text>
+  <text x="1136" y="312" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">integer</text>
+  <text x="834" y="333" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">content</text>
+  <text x="1136" y="333" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">text (UTF-8 slice)</text>
+  <text x="834" y="354" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">embedding</text>
+  <text x="1136" y="354" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">extensions.vector(768)</text>
+  <text x="834" y="375" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">created_at</text>
+  <text x="1136" y="375" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">timestamptz</text>
+  <text x="834" y="396" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F8FAFC">Operator</text>
+  <text x="1136" y="396" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" fill="#94A3B8">Cosine Distance (&lt;=&gt;)</text>
+  <rect x="820" y="470" width="330" height="145" rx="10" fill="#131D31" stroke="#06B6D4" stroke-width="1.5"/>
+  <rect x="820" y="470" width="330" height="34" rx="10" fill="url(#cyanHeader)"/>
+  <text x="985" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Supabase Private Object Storage</text>
+  <text x="838" y="528" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Encrypted raw legal binaries (9 formats)</text>
+  <text x="838" y="552" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Referenced by document_records.storage_path</text>
+  <text x="838" y="576" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Cascade purge syncs DB + Storage + pgvector</text>
+  <text x="838" y="600" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#38BDF8">25/25 Concurrent DB Pool Stress Verified</text>
+  <line x1="205" y1="327" x2="205" y2="362" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="205" y1="535" x2="205" y2="569" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="590" y1="225" x2="590" y2="267" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="590" y1="445" x2="590" y2="487" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="360" y1="210" x2="817" y2="280" stroke="#10B981" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowGreen)"/>
+  <text x="590" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#34D399">vectorized into (768-dim, WHERE user_id)</text>
+  <line x1="360" y1="275" x2="817" y2="515" stroke="#06B6D4" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowCyan)"/>
+</svg>

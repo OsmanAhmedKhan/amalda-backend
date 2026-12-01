@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="780" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 2: Weighted Clean Hybrid RRF Algorithm Workflow</text>
+  <text x="50" y="66" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Dual-Signal Fusion of 768-Dim Supabase pgvector Cosine Similarity and Stop-Word Filtered BM25Okapi</text>
+  <rect x="410" y="95" width="380" height="56" rx="10" fill="#162238" stroke="#06B6D4" stroke-width="1.8"/>
+  <text x="600" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">1. Tenant-Scoped Legal Query (q, user_id)</text>
+  <text x="600" y="139" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Optional document_ids filter + n_results K = 6</text>
+  <rect x="340" y="182" width="520" height="68" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="600" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">2. Cloud Query Embedding &amp; pgvector Candidate Pool</text>
+  <text x="600" y="229" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">gemini-embedding-001 (768-dim) -&gt; Fetch Top-20 Pool (WHERE user_id = %s)</text>
+  <rect x="110" y="305" width="420" height="150" rx="12" fill="#131C3A" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="320" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#60A5FA">Branch A: Dense Semantic Ranking (Weight = 0.80)</text>
+  <text x="135" y="368" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Metric: Supabase pgvector Cosine Distance (&lt;=&gt;)</text>
+  <text x="135" y="392" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Similarity: S_dense(q, c_i) = 1 - d_cos(e_q, e_ci)</text>
+  <text x="135" y="416" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Preserves Rank-1 legal semantics (72.0% Dense Hit@1)</text>
+  <text x="135" y="440" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">• Mean Vector Query Latency: 196.66 ms</text>
+  <rect x="670" y="305" width="420" height="150" rx="12" fill="#131C3A" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="880" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FBBF24">Branch B: Clean Lexical BM25Okapi (Weight = 0.20)</text>
+  <text x="695" y="368" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Tokenizer: Regex Alnum + Legal Stop-Word Removal</text>
+  <text x="695" y="392" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Filters boilerplate: 'analyze', 'clause', 'contract', 'risk'</text>
+  <text x="695" y="416" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Captures exact statutory numbers &amp; defined entity caps</text>
+  <text x="695" y="440" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">• Rerank Overhead: ~4.56 ms over Top-20 pool</text>
+  <rect x="260" y="515" width="680" height="108" rx="12" fill="#162238" stroke="#10B981" stroke-width="2"/>
+  <text x="600" y="545" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#34D399">3. Weighted Clean Reciprocal Rank Fusion (k = 60)</text>
+  <text x="600" y="574" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#F8FAFC">RRF_clean(c_i) = 0.80 / (60 + rank_dense(c_i))  +  0.20 / (60 + rank_BM25_clean(c_i))</text>
+  <text x="600" y="602" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">Recovers +18.0% Hit@1 and +0.1383 MRR@6 over naive 50/50 RRF</text>
+  <rect x="220" y="662" width="760" height="82" rx="12" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+  <text x="600" y="694" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">4. Output: Top-6 Ranked Evidence Chunks (C*) -&gt; LangGraph StateGraph</text>
+  <text x="600" y="722" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#A7F3D0">CUAD v1 (N = 50): 96.0% Hit@6 (48/50)  |  90.0% Hit@3  |  62.0% Hit@1  |  0.7663 MRR@6  |  ~201.22 ms</text>
+  <line x1="600" y1="151" x2="600" y2="179" stroke="#06B6D4" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="480" y1="250" x2="325" y2="302" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="720" y1="250" x2="875" y2="302" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="320" y1="455" x2="450" y2="512" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="880" y1="455" x2="750" y2="512" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="600" y1="623" x2="600" y2="659" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+</svg>

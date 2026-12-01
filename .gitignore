@@ -6,6 +6,7 @@ __pycache__/
 *$py.class
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
@@ -24,10 +25,11 @@ env/
 !.env.example
 
 # ---------------------------------------------------
-# Persistence, State, Benchmarks & Logs
+# Persistence, State, Raw Datasets & Logs
 # ---------------------------------------------------
 data/
 logs/
+*.log
 chroma_storage/
 benchmarks/data/
 *.db

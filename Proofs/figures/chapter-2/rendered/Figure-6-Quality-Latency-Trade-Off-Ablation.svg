@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 775" width="1200" height="775">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="775" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 6: Quality vs. Latency Trade-Off (Multi-Agent Ablation)</text>
+  <text x="50" y="66" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Empirical Comparison of Single-LLM RAG, AMALDA (No Verifier), and Full AMALDA (+ Verifier &amp; Trust Gate)</text>
+  <rect x="50" y="95" width="1100" height="515" rx="14" fill="#101828" stroke="#475569" stroke-width="1.5"/>
+  <text x="85" y="132" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Multi-Agent Ablation: CUAD Ground-Truth Recall vs. Median Turn Latency (N = 50)</text>
+  <text x="85" y="154" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">Source: backend/benchmarks/results/phase3_ablation_summary.json</text>
+  <line x1="160" y1="252.0" x2="1040" y2="252.0" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="160" y1="324.0" x2="1040" y2="324.0" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="160" y1="396.0" x2="1040" y2="396.0" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="160" y1="468.0" x2="1040" y2="468.0" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="160" y1="180" x2="160" y2="540" stroke="#64748B" stroke-width="1.8"/>
+  <line x1="160" y1="540" x2="1040" y2="540" stroke="#64748B" stroke-width="1.8"/>
+  <text x="146" y="184" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">100%</text>
+  <text x="146" y="256.0" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">95%</text>
+  <text x="146" y="328.0" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">90%</text>
+  <text x="146" y="400.0" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">85%</text>
+  <text x="146" y="472.0" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">80%</text>
+  <text x="146" y="544" text-anchor="end" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">75%</text>
+  <text x="160.0" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">0s</text>
+  <text x="306.7" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">5s</text>
+  <text x="453.3" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">10s</text>
+  <text x="600.0" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">15s</text>
+  <text x="746.7" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">20s</text>
+  <text x="893.3" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">25s</text>
+  <text x="1040.0" y="566" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#CBD5E1">30s (Median)</text>
+  <path d="M 265.6 410.4 Q 466.6 332.8, 667.5 352.8 T 890.7 439.2" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <circle cx="265.6" cy="410.4" r="9" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2.2"/>
+  <rect x="255.60000000000002" y="322.4" width="235" height="70" rx="8" fill="#162238" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="372.6" y="347.4" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FBBF24">Mode 1: Single-LLM RAG</text>
+  <text x="372.6" y="367.4" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#CBD5E1">84.0% GT Recall | 96.0% Grounded</text>
+  <text x="372.6" y="384.4" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">3.60s Median (7.04s Mean)</text>
+  <circle cx="667.5" cy="352.8" r="10" fill="#10B981" stroke="#FFFFFF" stroke-width="2.4"/>
+  <rect x="542.5" y="256.8" width="250" height="74" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.6"/>
+  <text x="667.5" y="282.8" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Mode 2: AMALDA (No Verifier)</text>
+  <text x="667.5" y="302.8" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#A7F3D0">88.0% Peak Recall (+4.0%) | 94.0% Grd</text>
+  <text x="667.5" y="319.8" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#D1FAE5">17.30s Median (34.38s Mean)</text>
+  <circle cx="890.7" cy="439.2" r="10" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="2.4"/>
+  <rect x="725.7" y="459.2" width="290" height="80" rx="8" fill="#1E1B4B" stroke="#8B5CF6" stroke-width="1.6"/>
+  <text x="870.7" y="484.2" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#C4B5FD">Mode 3: AMALDA Full (Production)</text>
+  <text x="870.7" y="504.2" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#E2E8F0">82.0% Recall | 94.0% Grd | 28% Rewrites</text>
+  <text x="870.7" y="523.2" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#A78BFA">24.91s Median | 2.0% Trust Gate Flags</text>
+  <rect x="50" y="635" width="1100" height="110" rx="12" fill="#131D31" stroke="#475569" stroke-width="1.5"/>
+  <text x="80" y="668" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Engineering Trade-Off Analysis: Multi-Agent Precision &amp; Verification Overhead</text>
+  <text x="80" y="696" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Decomposing Clause + Risk extraction (Mode 2) yields a +4.0% CUAD GT Recall gain (84.0% -&gt; 88.0%) over single-prompt RAG.</text>
+  <text x="80" y="722" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Enabling the Verifier + Trust Gate (Mode 3) adds active NLI self-correction (28.0% rewrites) while SSE streaming masks the 24.91s median latency.</text>
+</svg>

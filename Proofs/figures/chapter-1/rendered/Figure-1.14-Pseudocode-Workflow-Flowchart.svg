@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="pinkHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9D174D"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="slateHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="880" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 1.14: Multi-Agent Verification &amp; Reflection Flowchart</text>
+  <text x="50" y="66" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Bounded LangGraph Conditional Routing (should_rejudge) &amp; Trust Gate Calibration Logic</text>
+  <rect x="440" y="95" width="320" height="46" rx="23" fill="#1E293B" stroke="#6366F1" stroke-width="2"/>
+  <text x="600" y="123" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">START: Query + Top-6 Clean RRF Context</text>
+  <rect x="415" y="172" width="370" height="58" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="600" y="197" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">1. Clause Agent (clause_agent)</text>
+  <text x="600" y="217" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Extract obligations; reset attempts = 0 (skip if deep_dive)</text>
+  <rect x="415" y="260" width="370" height="58" rx="10" fill="#162238" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="600" y="285" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">2. Risk Agent (risk_agent)</text>
+  <text x="600" y="305" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Assess liabilities, caps &amp; breach triggers (skip if deep_dive)</text>
+  <rect x="395" y="348" width="410" height="66" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="600" y="375" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">3. Judge Agent (judge_agent)</text>
+  <text x="600" y="396" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Synthesize 14-Field JudgeDecision JSON; attempts += 1</text>
+  <rect x="415" y="444" width="370" height="58" rx="10" fill="#162238" stroke="#06B6D4" stroke-width="1.5"/>
+  <text x="600" y="469" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">4. Verifier Agent (verifier_agent)</text>
+  <text x="600" y="489" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">NLI Audit vs. Context[:3000] -&gt; VerificationReport</text>
+  <polygon points="600,536 745,586 600,636 455,586" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+  <text x="600" y="582" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">is_faithful == True</text>
+  <text x="600" y="601" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">(or is_deep_dive)?</text>
+  <polygon points="240,536 365,586 240,636 115,586" fill="#1E293B" stroke="#EC4899" stroke-width="2"/>
+  <text x="240" y="582" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">attempts &lt; 2?</text>
+  <text x="240" y="601" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">(Bounded Cap)</text>
+  <rect x="405" y="685" width="390" height="72" rx="10" fill="#162238" stroke="#10B981" stroke-width="1.8"/>
+  <text x="600" y="713" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">5. Trust Gate (trust_gate_node)</text>
+  <text x="600" y="734" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Pass: Keep S_judge | Unresolved: conf = 50 + WARNING tag</text>
+  <rect x="440" y="795" width="320" height="46" rx="23" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+  <text x="600" y="823" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">END: Emit SSE complete &amp; Save Audit</text>
+  <line x1="600" y1="141" x2="600" y2="169" stroke="#6366F1" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="600" y1="230" x2="600" y2="257" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="600" y1="318" x2="600" y2="345" stroke="#EF4444" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="600" y1="414" x2="600" y2="441" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="600" y1="502" x2="600" y2="533" stroke="#06B6D4" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="600" y1="636" x2="600" y2="682" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <text x="615" y="664" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#34D399">YES (Certified — 98.0%)</text>
+  <line x1="455" y1="586" x2="368" y2="586" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+  <text x="411" y="576" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F87171">NO</text>
+  <polyline points="240,536 240,381 392,381" fill="none" stroke="#EC4899" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrowPink)"/>
+  <text x="252" y="455" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#F472B6">YES: fail_rewrite</text>
+  <text x="252" y="473" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">(28.0% self-correction)</text>
+  <polyline points="240,636 240,721 402,721" fill="none" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+  <text x="252" y="706" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F87171">NO (Max 2 Passes — 2.0% Flagged)</text>
+  <line x1="600" y1="757" x2="600" y2="792" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+</svg>

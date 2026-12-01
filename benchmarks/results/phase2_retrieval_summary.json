@@ -1,0 +1,22 @@
+{
+  "dataset": "CUAD v1 (Hendrycks et al., NeurIPS 2021)",
+  "num_contracts": 50,
+  "embedding_model": "gemini-embedding-001 (768-dim)",
+  "vector_store": "Supabase PostgreSQL pgvector",
+  "rrf_k": 60,
+  "top_k": 6,
+  "dense_only": {
+    "hit_at_1": 0.72,
+    "hit_at_3": 0.9,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.8187,
+    "mean_latency_ms": 192.43
+  },
+  "hybrid_rrf": {
+    "hit_at_1": 0.44,
+    "hit_at_3": 0.82,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.628,
+    "mean_latency_ms": 206.36
+  }
+}

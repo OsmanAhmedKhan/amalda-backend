@@ -1,0 +1,83 @@
+@startuml Figure-2.12-Database-Schema
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "document_records" as doc {
+    *id : integer <<PK>>
+    --
+    *filename : varchar(255) <<UK>>
+    *file_hash : varchar(64) <<UK>>
+    *file_type : varchar(50)
+    *file_size : integer
+    *status : enum(PENDING, PROCESSING, COMPLETED, FAILED)
+    s3_url : varchar(512)
+    deleted_at : timestamp
+    *created_at : timestamp
+}
+
+entity "conversation_threads" as thread {
+    *id : varchar(36) <<PK>>
+    --
+    *title : varchar(255)
+    *created_at : timestamp
+}
+
+entity "chat_messages" as msg {
+    *id : integer <<PK>>
+    --
+    *thread_id : varchar(36) <<FK>>
+    *role : varchar(20)
+    *content : text
+    citations : jsonb
+    *created_at : timestamp
+}
+
+entity "query_audits" as audit {
+    *id : integer <<PK>>
+    --
+    *thread_id : varchar(36) <<FK>>
+    *execution_time_ms : float
+    *risk_level : varchar(20)
+    *confidence_score : integer
+    audit_metadata : jsonb
+    *created_at : timestamp
+}
+
+entity "analysis_jobs" as job {
+    *id : varchar(36) <<PK>>
+    --
+    *document_id : integer <<FK>>
+    *status : varchar(20)
+    total_chunks : integer
+    completed_chunks : integer
+    failed_chunks : integer
+    *created_at : timestamp
+}
+
+entity "work_units" as work {
+    *id : varchar(36) <<PK>>
+    --
+    *job_id : varchar(36) <<FK>>
+    chunk_index : integer
+    page_start : integer
+    payload_text : text
+    status : varchar(20)
+    attempt_count : integer
+    error_message : text
+}
+
+entity "chroma_chunks" as chroma {
+    *chunk_id : varchar(128) <<PK>>
+    --
+    *embedding : float[384]
+    *document : text
+    filename : varchar(255)
+    page : integer
+}
+
+doc ||..o{ job : "tracks"
+job ||..o{ work : "dispatches"
+thread ||--o{ msg : "logs"
+thread ||--o{ audit : "measures"
+doc ||..o{ chroma : "vectorized into"
+@enduml

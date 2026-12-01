@@ -1,0 +1,30 @@
+{
+  "dataset": "CUAD v1 (Hendrycks et al., NeurIPS 2021)",
+  "num_contracts": 50,
+  "dense_only": {
+    "hit_at_1": 0.72,
+    "hit_at_3": 0.9,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.8187,
+    "mean_latency_ms": 196.66
+  },
+  "naive_rrf_50_50": {
+    "hit_at_1": 0.44,
+    "hit_at_3": 0.82,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.628
+  },
+  "weighted_clean_rrf_75_25": {
+    "hit_at_1": 0.62,
+    "hit_at_3": 0.88,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.7647,
+    "mean_latency_ms": 201.22
+  },
+  "weighted_clean_rrf_80_20": {
+    "hit_at_1": 0.62,
+    "hit_at_3": 0.9,
+    "hit_at_6": 0.96,
+    "mrr_at_6": 0.7663
+  }
+}

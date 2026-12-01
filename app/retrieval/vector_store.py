@@ -1,4 +1,5 @@
 import os
+import re
 import logging
 import numpy as np
 import httpx
@@ -8,6 +9,25 @@ from rank_bm25 import BM25Okapi
 from app.core.config import settings
 
 logger = logging.getLogger("AMALDA_API")
+
+# English + legal-prompt boilerplate stop-words for clean BM25 tokenization
+STOP_WORDS = {
+    "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "by",
+    "at", "from", "as", "is", "are", "was", "were", "be", "been", "being",
+    "this", "that", "these", "those", "it", "its", "not", "no", "nor", "but",
+    "if", "then", "else", "when", "where", "which", "who", "whom", "whose",
+    "what", "how", "any", "all", "each", "every", "such", "under", "into",
+    "shall", "may", "will", "would", "should", "can", "could", "must",
+    "analyze", "clause", "contract", "agreement", "quote", "exact", "relevant",
+    "text", "explain", "legal", "risk", "provide", "safe", "revision", "please",
+}
+
+
+def _tokenize_clean(text: str) -> List[str]:
+    """Regex alphanumeric tokenizer with stop-word filtering for BM25."""
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    filtered = [t for t in tokens if len(t) > 1 and t not in STOP_WORDS]
+    return filtered if filtered else tokens
 
 
 class GeminiHTTPEmbeddingFunction:
@@ -230,18 +250,19 @@ class VectorDatabase:
         pool_metas = [{"filename": r[2], "page": r[3], "page_number": r[3]} for r in rows]
         pool_dists = [float(r[4]) for r in rows]
 
-        # Hybrid RRF (Dense pgvector + Sparse BM25)
-        tokenized_pool = [doc.lower().split() for doc in pool_docs]
+        # Weighted Clean Hybrid RRF (80% Dense pgvector + 20% Stop-Word-Filtered BM25, k=60)
+        tokenized_pool = [_tokenize_clean(doc) for doc in pool_docs]
         bm25 = BM25Okapi(tokenized_pool)
-        bm25_scores = bm25.get_scores(query.lower().split())
+        bm25_scores = bm25.get_scores(_tokenize_clean(query))
 
         dense_ranks = {doc_id: rank for rank, doc_id in enumerate(pool_ids)}
         sparse_sorted_indices = np.argsort(bm25_scores)[::-1]
         sparse_ranks = {pool_ids[idx]: rank for rank, idx in enumerate(sparse_sorted_indices)}
 
         rrf_k = 60
+        w_dense, w_sparse = 0.80, 0.20
         hybrid_scores = {
-            doc_id: (1.0 / (rrf_k + dense_ranks[doc_id])) + (1.0 / (rrf_k + sparse_ranks[doc_id]))
+            doc_id: (w_dense / (rrf_k + dense_ranks[doc_id])) + (w_sparse / (rrf_k + sparse_ranks[doc_id]))
             for doc_id in pool_ids
         }
         sorted_ids = sorted(hybrid_scores, key=hybrid_scores.get, reverse=True)[:n_results]

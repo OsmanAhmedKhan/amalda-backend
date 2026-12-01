@@ -1,0 +1,27 @@
+flowchart TD
+    subgraph IngestionFlow ["Offline / Asynchronous Multi-Tenant Ingestion Path"]
+        DocFile[Raw Document File + Tenant user_id] --> MimeCheck[MIME Validation & Magic Sniffing]
+        MimeCheck --> ShaHash[SHA-256 Deduplication]
+        ShaHash --> StorageUpload[Upload to Supabase Private Storage]
+        ShaHash --> DBInit[Record in Supabase document_records: PENDING]
+        DBInit --> Worker[db_queue.py Worker Thread]
+        Worker --> DensityCheck{Page Density < 50 chars?}
+        DensityCheck -- Yes --> OCRRun[Tesseract OCR Engine]
+        DensityCheck -- No --> PyMuText[PyMuPDF Vector Stream]
+        OCRRun & PyMuText --> Chunking[Sliding Window: ~1000 chars, ~200-char overlap]
+        Chunking --> CloudEmbed[Google gemini-embedding-001 768-dim HTTP Batch]
+        CloudEmbed --> PGVectorWrite[(Supabase pgvector: document_chunks, user_id scoped)]
+        PGVectorWrite --> DBSuccess[Update Status: COMPLETED]
+    end
+
+    subgraph QueryFlow ["Online Real-Time Multi-Tenant Query Path"]
+        QueryIn[User Legal Query + user_id] --> QueryEmbed[Embed Query via gemini-embedding-001 768-dim]
+        QueryEmbed --> HybridRet[Weighted Clean Hybrid Retrieval Engine]
+        PGVectorWrite -.->|WHERE user_id = %s| HybridRet
+        HybridRet --> DenseTop20[pgvector Cosine Top-20 Candidate Pool]
+        HybridRet --> BM25Clean[Stop-Word Filtered BM25Okapi Scoring]
+        DenseTop20 & BM25Clean --> RRFCombine[Weighted Clean RRF: 0.80 Dense + 0.20 BM25, k=60]
+        RRFCombine --> Top6Evidence[Top-6 Ranked Evidence Chunks]
+        Top6Evidence --> GraphExec[LangGraph 5-Node StateGraph: Max 2 Judge Passes]
+        GraphExec --> StreamOut[SSE Streaming Output: event status & complete]
+    end

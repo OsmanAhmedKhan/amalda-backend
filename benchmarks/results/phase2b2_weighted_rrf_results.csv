@@ -1,0 +1,51 @@
+index,filename,category,dense_h1,dense_h3,dense_h6,dense_mrr,naive_rrf_h1,naive_rrf_h3,naive_rrf_h6,naive_rrf_mrr,w75_rrf_h1,w75_rrf_h3,w75_rrf_h6,w75_rrf_mrr,w80_rrf_h1,w80_rrf_h3,w80_rrf_h6,w80_rrf_mrr,dense_ms,clean_rrf_ms
+1,cuad_01_LIMEENERGYCO_09_09_1999-EX-10-DISTRIBUTO.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,223.43,227.28
+2,cuad_02_LohaCompanyltd_20191209_F-1_EX-10.16_119.txt,Warranty Duration,0,1,1,0.5,1,1,1,1.0,0,1,1,0.5,0,1,1,0.5,206.79,210.58
+3,cuad_03_CENTRACKINTERNATIONALINC_10_29_1999-EX-1.txt,Termination For Convenience,1,1,1,1.0,0,1,1,0.3333,1,1,1,1.0,1,1,1,1.0,188.13,191.41
+4,cuad_04_ADAMSGOLFINC_03_21_2005-EX-10.17-ENDORSE.txt,Non-Compete,0,0,1,0.2,0,1,1,0.3333,0,1,1,0.3333,0,0,1,0.25,198.88,203.8
+5,cuad_05_KIROMICBIOPHARMA_INC_05_11_2020-EX-10.23.txt,Anti-Assignment,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,190.91,195.74
+6,cuad_06_VEONEER_INC_02_21_2020-EX-10.11-JOINT_VE.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,169.85,172.17
+7,cuad_07_FTENETWORKS_INC_02_18_2016-EX-99.4-STRAT.txt,Post-Termination Services,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,203.32,207.08
+8,cuad_08_DOMINIADVISORTRUST_02_18_2005-EX-99._H__.txt,Cap On Liability,1,1,1,1.0,0,1,1,0.5,1,1,1,1.0,1,1,1,1.0,186.65,190.64
+9,cuad_09_PfHospitalityGroupInc_20150923_10-12G_EX.txt,Non-Compete,1,1,1,1.0,0,1,1,0.5,1,1,1,1.0,1,1,1,1.0,198.94,200.57
+10,cuad_10_IntegrityFunds_20200121_485BPOS_EX-99.E_.txt,Audit Rights,1,1,1,1.0,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,188.01,191.34
+11,cuad_11_PREMIERBIOMEDICALINC_05_14_2020-EX-10.2-.txt,Exclusivity,1,1,1,1.0,0,1,1,0.5,0,0,1,0.25,0,1,1,0.3333,192.24,196.96
+12,cuad_12_SIBANNAC_INC_12_04_2017-EX-2.1-Strategic.txt,Termination For Convenience,1,1,1,1.0,0,1,1,0.3333,0,1,1,0.5,0,1,1,0.5,191.75,194.49
+13,cuad_13_INTRICONCORP_03_10_2009-EX-10.22-Strateg.txt,Exclusivity,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,205.86,209.86
+14,cuad_14_Freecook_20180605_S-1_EX-10.3_11233807_E.txt,Termination For Convenience,0,0,1,0.2,0,1,1,0.3333,0,0,1,0.2,0,0,1,0.2,168.51,170.1
+15,cuad_15_OPERALTD_04_30_2020-EX-4.14-SERVICE_AGRE.txt,Uncapped Liability,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,197.43,205.36
+16,cuad_16_BORROWMONEYCOM_INC_06_11_2020-EX-10.1-JO.txt,Insurance,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,198.71,202.37
+17,cuad_17_ChinaRealEstateInformationCorp_20090929_.txt,Change Of Control,1,1,1,1.0,0,0,1,0.25,1,1,1,1.0,1,1,1,1.0,216.39,220.45
+18,cuad_18_HERTZGLOBALHOLDINGS_INC_07_07_2016-EX-10.txt,Ip Ownership Assignment,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,213.41,216.81
+19,cuad_19_GLOBALTECHNOLOGIESLTD_06_08_2020-EX-10.1.txt,Anti-Assignment,1,1,1,1.0,0,0,1,0.2,1,1,1,1.0,1,1,1,1.0,200.78,204.48
+20,cuad_20_TUNIUCORP_03_06_2014-EX-10-COOPERATION_A.txt,Liquidated Damages,0,1,1,0.5,0,1,1,0.3333,0,1,1,0.5,0,1,1,0.5,196.49,199.85
+21,cuad_21_CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-P.txt,Audit Rights,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,192.92,196.31
+22,cuad_22_HealthcareIntegratedTechnologiesInc_2019.txt,Post-Termination Services,1,1,1,1.0,0,1,1,0.5,1,1,1,1.0,1,1,1,1.0,194.11,199.04
+23,cuad_23_BNCMORTGAGEINC_05_17_1999-EX-10.4-LICENS.txt,Cap On Liability,0,1,1,0.5,0,0,1,0.25,1,1,1,1.0,1,1,1,1.0,199.66,203.3
+24,cuad_24_MSCIINC_02_28_2008-EX-10.10-.txt,Governing Law,0,1,1,0.5,0,0,1,0.2,0,1,1,0.5,0,1,1,0.5,186.7,189.36
+25,cuad_25_ImpresseCorp_20000322_S-1A_EX-10.11_5199.txt,Uncapped Liability,1,1,1,1.0,0,1,1,0.5,1,1,1,1.0,1,1,1,1.0,199.28,204.22
+26,cuad_26_AlliedEsportsEntertainmentInc_20190815_8.txt,Insurance,1,1,1,1.0,0,1,1,0.3333,1,1,1,1.0,1,1,1,1.0,198.44,203.53
+27,cuad_27_CHERRYHILLMORTGAGEINVESTMENTCORP_09_26_2.txt,Anti-Assignment,1,1,1,1.0,0,1,1,0.3333,0,0,1,0.25,0,1,1,0.3333,233.56,240.03
+28,cuad_28_CreditcardscomInc_20070810_S-1_EX-10.33_.txt,Cap On Liability,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,202.0,207.07
+29,cuad_29_Zounds_Hearing__Inc._-_MANUFACTURING_DES.txt,Change Of Control,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,201.59,206.58
+30,cuad_30_CUROGROUPHOLDINGSCORP_05_04_2020-EX-10.3.txt,Post-Termination Services,1,1,1,1.0,0,1,1,0.3333,1,1,1,1.0,1,1,1,1.0,211.43,216.25
+31,cuad_31_SouthernStarEnergyInc_20051202_SB-2A_EX-.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,187.3,192.33
+32,cuad_32_Principal_Life_Insurance_Company_-_Broke.txt,Insurance,0,0,1,0.2,1,1,1,1.0,0,0,1,0.2,0,0,1,0.2,197.7,201.07
+33,cuad_33_LegacyEducationAllianceInc_20200330_10-K.txt,Ip Ownership Assignment,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,205.58,210.66
+34,cuad_34_WASTE2ENERGYHOLDINGS_INC_06_03_2010-EX-1.txt,Non-Compete,1,1,1,1.0,0,0,1,0.1667,1,1,1,1.0,1,1,1,1.0,218.75,223.66
+35,cuad_35_FEDERATEDGOVERNMENTINCOMESECURITIESINC_0.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,171.12,172.45
+36,cuad_36_AzulSa_20170303_F-1A_EX-10.3_9943903_EX-.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,195.39,198.89
+37,cuad_37_ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC_A.txt,Non-Compete,0,0,0,0.0,0,0,0,0.0,0,0,0,0.0,0,0,0,0.0,200.57,204.11
+38,cuad_38_DRAGONSYSTEMSINC_01_08_1999-EX-10.17-OUT.txt,Warranty Duration,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,174.83,177.04
+39,cuad_39_SEPARATEACCOUNTIIOFAGL_05_02_2011-EX-99..txt,Termination For Convenience,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,186.91,190.18
+40,cuad_40_ImperialGardenResortInc_20161028_DRS__on.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,194.16,196.86
+41,cuad_41_FuseMedicalInc_20190321_10-K_EX-10.43_11.txt,Audit Rights,0,1,1,0.5,1,1,1,1.0,0,1,1,0.5,0,1,1,0.5,190.74,195.64
+42,cuad_42_OASYSMOBILE_INC_07_05_2001-EX-10.17-OUTS.txt,Warranty Duration,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,219.88,225.0
+43,cuad_43_MEDIWOUNDLTD_01_15_2014-EX-10.6-SUPPLY_A.txt,Exclusivity,0,1,1,0.3333,0,0,1,0.25,0,1,1,0.5,0,1,1,0.5,198.36,204.9
+44,cuad_44_RareElementResourcesLtd_20171019_SC_13D_.txt,Ip Ownership Assignment,1,1,1,1.0,0,1,1,0.3333,0,1,1,0.5,0,1,1,0.5,193.75,201.77
+45,cuad_45_VARIABLESEPARATEACCOUNT_04_30_2014-EX-13.txt,Governing Law,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,187.0,194.26
+46,cuad_46_ABILITYINC_06_15_2020-EX-4.25-SERVICES_A.txt,Anti-Assignment,1,1,1,1.0,0,1,1,0.5,0,1,1,0.5,0,1,1,0.5,191.05,198.8
+47,cuad_47_ELECTRAMECCANICA_VEHICLES_CORP._-_Manufa.txt,Exclusivity,0,0,0,0.0,0,0,0,0.0,0,0,0,0.0,0,0,0,0.0,178.96,186.79
+48,cuad_48_GopageCorp_20140221_10-K_EX-10.1_8432966.txt,Change Of Control,0,1,1,0.5,0,0,1,0.25,0,1,1,0.5,0,1,1,0.5,198.14,206.37
+49,cuad_49_BICYCLETHERAPEUTICSPLC_03_10_2020-EX-10..txt,Ip Ownership Assignment,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,1,1,1,1.0,192.82,201.19
+50,cuad_50_FreezeTagInc_20180411_8-K_EX-10.1_111396.txt,Change Of Control,1,1,1,1.0,0,1,1,0.3333,1,1,1,1.0,1,1,1,1.0,193.76,201.96

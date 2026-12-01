@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="pinkHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9D174D"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="slateHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 1.4: Adaptive Multi-Agent RAG &amp; XAI Framework</text>
+  <text x="50" y="66" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Three-Pillar Legal AI Framework: Weighted Clean RRF, Bounded LangGraph Reflection, and Calibrated XAI</text>
+  <rect x="50" y="95" width="340" height="530" rx="14" fill="#101828" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="50" y="95" width="340" height="40" rx="14" fill="url(#greenHeader)"/>
+  <text x="220" y="120" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Pillar 1: Weighted Clean Hybrid RAG</text>
+  <rect x="72" y="155" width="296" height="98" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="90" y="182" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Cloud Dense Embeddings</text>
+  <text x="90" y="204" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Google gemini-embedding-001 (768-dim)</text>
+  <text x="90" y="225" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">HTTP Batch = 50 | Zero local disk</text>
+  <rect x="72" y="270" width="296" height="98" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="90" y="297" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Multi-Tenant pgvector Search</text>
+  <text x="90" y="319" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Cosine Distance (&lt;=&gt;) Top-20 Pool</text>
+  <text x="90" y="340" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Strict WHERE user_id = %s isolation</text>
+  <rect x="72" y="385" width="296" height="98" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="90" y="412" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Clean Lexical BM25Okapi</text>
+  <text x="90" y="434" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Regex Alnum + Legal Stop-Word Filter</text>
+  <text x="90" y="455" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Eliminates prompt-noise rank drift</text>
+  <rect x="72" y="500" width="296" height="105" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="90" y="527" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Weighted RRF Fusion (80/20)</text>
+  <text x="90" y="549" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">0.80/(60+r_dense) + 0.20/(60+r_bm25)</text>
+  <text x="90" y="570" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">96.0% Hit@6 | 0.7663 MRR@6 (~201ms)</text>
+  <rect x="430" y="95" width="340" height="530" rx="14" fill="#101828" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="430" y="95" width="340" height="40" rx="14" fill="url(#amberHeader)"/>
+  <text x="600" y="120" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Pillar 2: LangGraph Multi-Agent Core</text>
+  <rect x="452" y="155" width="296" height="98" rx="10" fill="#162238" stroke="#F59E0B" stroke-width="1"/>
+  <text x="470" y="182" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Clause Agent (clause_agent)</text>
+  <text x="470" y="204" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Extracts exact contractual obligations</text>
+  <text x="470" y="225" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Bypassed in conversational deep_dive</text>
+  <rect x="452" y="270" width="296" height="98" rx="10" fill="#162238" stroke="#F59E0B" stroke-width="1"/>
+  <text x="470" y="297" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Risk Agent (risk_agent)</text>
+  <text x="470" y="319" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Evaluates liability caps &amp; breach risk</text>
+  <text x="470" y="340" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Boosts CUAD GT Recall to 88.0%</text>
+  <rect x="452" y="385" width="296" height="98" rx="10" fill="#162238" stroke="#F59E0B" stroke-width="1"/>
+  <text x="470" y="412" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Judge Agent (judge_agent)</text>
+  <text x="470" y="434" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Pydantic v2 14-Field JudgeDecision</text>
+  <text x="470" y="455" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Accepts critique feedback on pass 2</text>
+  <rect x="452" y="500" width="296" height="105" rx="10" fill="#162238" stroke="#F59E0B" stroke-width="1"/>
+  <text x="470" y="527" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Verifier Agent (verifier_agent)</text>
+  <text x="470" y="549" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Adversarial NLI Audit vs. Evidence</text>
+  <text x="470" y="570" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Max 2 Judge Passes | 28.0% Rewrites</text>
+  <rect x="810" y="95" width="340" height="530" rx="14" fill="#101828" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="810" y="95" width="340" height="40" rx="14" fill="url(#purpleHeader)"/>
+  <text x="980" y="120" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Pillar 3: Explainable AI (XAI) &amp; Trust</text>
+  <rect x="832" y="155" width="296" height="98" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1"/>
+  <text x="850" y="182" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Verbatim Quote Grounding</text>
+  <text x="850" y="204" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Extracts original_text + Page Citations</text>
+  <text x="850" y="225" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">94.0% Quote Groundedness (N=50)</text>
+  <rect x="832" y="270" width="296" height="98" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1"/>
+  <text x="850" y="297" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Structured Risk Scorecard</text>
+  <text x="850" y="319" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Risk Level, %, Exposure, Impact, Likelihood</text>
+  <text x="850" y="340" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Parties, Jurisdiction &amp; Governing Law</text>
+  <rect x="832" y="385" width="296" height="98" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1"/>
+  <text x="850" y="412" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Actionable Remediation (XAI)</text>
+  <text x="850" y="434" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">xai_analysis, safe_alternative &amp;</text>
+  <text x="850" y="455" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">strategic_action_plan</text>
+  <rect x="832" y="500" width="296" height="105" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1"/>
+  <text x="850" y="527" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Trust Gate Calibration</text>
+  <text x="850" y="549" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Unresolved -&gt; confidence_score = 50</text>
+  <text x="850" y="570" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">ACCEPTED_WITH_WARNINGS (2.0% rate)</text>
+  <line x1="390" y1="360" x2="427" y2="360" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="770" y1="360" x2="807" y2="360" stroke="#F59E0B" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <rect x="50" y="655" width="1100" height="100" rx="12" fill="#131D31" stroke="#475569" stroke-width="1.5"/>
+  <text x="600" y="692" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Unified Cloud Substrate: Supabase Dual-Tier Memory + EnterpriseLLMGateway</text>
+  <text x="600" y="722" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Short-Term Thread Window (Last 6 Messages)  |  Persistent PostgreSQL Audits  |  4-Provider Failover (Groq, Gemini, OpenRouter, Cloudflare)</text>
+</svg>

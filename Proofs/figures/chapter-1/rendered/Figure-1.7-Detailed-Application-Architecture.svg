@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="pinkHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9D174D"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="slateHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 1.7: Detailed Application Architecture</text>
+  <text x="50" y="66" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Decoupled Asynchronous Ingestion Path vs. Online Real-Time SSE Query Path</text>
+  <rect x="50" y="95" width="530" height="665" rx="14" fill="#101828" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="50" y="95" width="530" height="42" rx="14" fill="url(#blueHeader)"/>
+  <text x="315" y="121" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Offline / Asynchronous Multi-Tenant Ingestion Path</text>
+  <rect x="620" y="95" width="530" height="665" rx="14" fill="#101828" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="620" y="95" width="530" height="42" rx="14" fill="url(#greenHeader)"/>
+  <text x="885" y="121" text-anchor="middle" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Online Real-Time Multi-Tenant Query &amp; SSE Path</text>
+  <rect x="76" y="158" width="478" height="92" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1"/>
+  <text x="96" y="186" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">1. Upload, MIME Sniffing &amp; SHA-256 Deduplication</text>
+  <text x="96" y="210" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">POST /api/v1/documents/upload (X-API-Key + user_id)</text>
+  <text x="96" y="234" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Rejects spoofed MIME types; prevents duplicate indexing per tenant</text>
+  <line x1="315" y1="250" x2="315" y2="269" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="76" y="272" width="478" height="92" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1"/>
+  <text x="96" y="300" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">2. Persist Raw Binary &amp; Queue Job</text>
+  <text x="96" y="324" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Upload bytes to Supabase Private Storage via httpx</text>
+  <text x="96" y="348" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Insert document_records (PENDING) &amp; dispatch db_queue.py worker</text>
+  <line x1="315" y1="364" x2="315" y2="383" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="76" y="386" width="478" height="98" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1"/>
+  <text x="96" y="414" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">3. Dual-Track Extraction (PyMuPDF vs. Tesseract OCR)</text>
+  <text x="96" y="438" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">If native page density &lt; 50 chars -&gt; auto-route to Tesseract OCR</text>
+  <text x="96" y="462" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Supports 9 formats (PDF, DOCX, XLSX, PPTX, TXT, PNG, JPG, TIFF, WEBP)</text>
+  <line x1="315" y1="484" x2="315" y2="503" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="76" y="506" width="478" height="92" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1"/>
+  <text x="96" y="534" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">4. Sliding Window Chunking &amp; Provenance Tagging</text>
+  <text x="96" y="558" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">~1,000-character chunks with ~200-character contextual overlap</text>
+  <text x="96" y="582" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Tags each slice with user_id, filename, and 1-indexed page_number</text>
+  <line x1="315" y1="598" x2="315" y2="617" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="76" y="620" width="478" height="114" rx="10" fill="#162238" stroke="#10B981" stroke-width="1.2"/>
+  <text x="96" y="648" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">5. Cloud Embedding &amp; Supabase pgvector Upsert</text>
+  <text x="96" y="672" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Google gemini-embedding-001 (768-dim, HTTP batch_size = 50)</text>
+  <text x="96" y="696" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Upsert document_chunks (vector(768)) &amp; mark status = COMPLETED</text>
+  <rect x="646" y="158" width="478" height="92" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="666" y="186" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">1. Authenticated Query &amp; Dual-Tier Memory Load</text>
+  <text x="666" y="210" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">POST /api/v1/analyze/stream (X-API-Key + user_id + thread_id)</text>
+  <text x="666" y="234" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Embeds query (768-dim) &amp; loads last 6 thread turns from PostgreSQL</text>
+  <line x1="885" y1="250" x2="885" y2="269" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="646" y="272" width="478" height="92" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="666" y="300" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">2. Tenant-Scoped pgvector Candidate Retrieval</text>
+  <text x="666" y="324" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Cosine distance (&lt;=&gt;) Top-20 pool filtered by WHERE user_id = %s</text>
+  <text x="666" y="348" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Mean pgvector query latency: 196.66 ms (N=50 CUAD v1)</text>
+  <line x1="885" y1="364" x2="885" y2="383" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="646" y="386" width="478" height="98" rx="10" fill="#162238" stroke="#10B981" stroke-width="1"/>
+  <text x="666" y="414" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">3. Weighted Clean Hybrid RRF Reranking (80/20)</text>
+  <text x="666" y="438" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">0.80 Dense + 0.20 Stop-Word Filtered BM25Okapi (k = 60)</text>
+  <text x="666" y="462" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Selects Top-6 evidence chunks | 96.0% Hit@6 | 0.7663 MRR@6</text>
+  <line x1="885" y1="484" x2="885" y2="503" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="646" y="506" width="478" height="92" rx="10" fill="#162238" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="666" y="534" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">4. LangGraph 5-Node Execution &amp; Reflection Loop</text>
+  <text x="666" y="558" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Clause -&gt; Risk -&gt; Judge (14-Field) -&gt; Verifier (Max 2) -&gt; Trust Gate</text>
+  <text x="666" y="582" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Routes through EnterpriseLLMGateway (Groq/Gemini/OpenRouter/CF)</text>
+  <line x1="885" y1="598" x2="885" y2="617" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <rect x="646" y="620" width="478" height="114" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1.2"/>
+  <text x="666" y="648" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">5. SSE Streaming Output &amp; Audit Persistence</text>
+  <text x="666" y="672" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">Emits live node status events + final JudgeDecision JSON payload</text>
+  <text x="666" y="696" text-anchor="start" font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Persists chat_messages &amp; query_audits | 24.91s median (50/50)</text>
+</svg>

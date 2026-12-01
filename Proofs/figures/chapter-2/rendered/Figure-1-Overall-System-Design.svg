@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purpleHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B5CF6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC4899"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bgGrad)"/>
+  <text x="50" y="44" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Figure 1: AMALDA Overall System Design</text>
+  <text x="50" y="66" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Multi-Tenant Cloud-Native Architecture | Supabase pgvector + Weighted Clean RRF (80/20) + 5-Node LangGraph</text>
+  <rect x="50" y="95" width="245" height="205" rx="12" fill="#131D31" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="50" y="95" width="245" height="38" rx="12" fill="url(#blueHeader)"/>
+  <text x="172" y="119" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">1. Presentation Tier</text>
+  <text x="68" y="158" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Next.js 16 (App Router) + React 19</text>
+  <text x="68" y="180" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Deployed on Cloudflare Pages</text>
+  <text x="68" y="202" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Supabase Auth (JWT Session)</text>
+  <text x="68" y="224" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• In-Browser react-pdf Viewer</text>
+  <text x="68" y="246" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Next.js BFF Proxy &amp; SSE Client</text>
+  <text x="68" y="276" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Zero client-side secret exposure</text>
+  <rect x="345" y="95" width="245" height="205" rx="12" fill="#131D31" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="345" y="95" width="245" height="38" rx="12" fill="url(#purpleHeader)"/>
+  <text x="467" y="119" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">2. API Gateway &amp; Auth</text>
+  <text x="363" y="158" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• FastAPI 0.141.1 + Uvicorn ASGI</text>
+  <text x="363" y="180" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Stateless Render Docker (Py 3.12)</text>
+  <text x="363" y="202" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Constant-Time X-API-Key Guard</text>
+  <text x="363" y="224" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Multi-Tenant user_id Isolation</text>
+  <text x="363" y="246" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• SlowAPI Limiter (10 req/min)</text>
+  <text x="363" y="276" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Real-time SSE event streaming</text>
+  <rect x="640" y="95" width="265" height="205" rx="12" fill="#131D31" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="640" y="95" width="265" height="38" rx="12" fill="url(#greenHeader)"/>
+  <text x="772" y="119" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">3. Hybrid RAG Engine</text>
+  <text x="658" y="158" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• PyMuPDF (fitz) + Tesseract OCR</text>
+  <text x="658" y="180" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• gemini-embedding-001 (768-dim)</text>
+  <text x="658" y="202" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Supabase pgvector Cosine (&lt;=&gt;)</text>
+  <text x="658" y="224" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Weighted Clean RRF (80/20, k=60)</text>
+  <text x="658" y="246" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Stop-Word Filtered BM25Okapi</text>
+  <text x="658" y="276" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">96.0% Hit@6 | 0.7663 MRR@6 (N=50)</text>
+  <rect x="955" y="95" width="195" height="205" rx="12" fill="#131D31" stroke="#06B6D4" stroke-width="1.5"/>
+  <rect x="955" y="95" width="195" height="38" rx="12" fill="url(#cyanHeader)"/>
+  <text x="1052" y="119" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">4. Cloud Persistence</text>
+  <text x="971" y="158" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Supabase PostgreSQL</text>
+  <text x="971" y="180" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• pgvector document_chunks</text>
+  <text x="971" y="202" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Private Object Storage</text>
+  <text x="971" y="224" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Dual-Tier Chat Memory</text>
+  <text x="971" y="246" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1">• Query Audits &amp; Jobs</text>
+  <text x="971" y="276" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">25/25 pool stress (100%)</text>
+  <line x1="295" y1="197" x2="342" y2="197" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+  <line x1="590" y1="197" x2="637" y2="197" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="905" y1="197" x2="952" y2="197" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="772" y1="300" x2="772" y2="352" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <text x="784" y="332" text-anchor="start" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Top-6 Evidence Slices</text>
+  <rect x="50" y="355" width="1100" height="255" rx="14" fill="#101828" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="50" y="355" width="1100" height="38" rx="14" fill="url(#amberHeader)"/>
+  <text x="600" y="379" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">5. Stateful Multi-Agent Reasoning Engine (LangGraph StateGraph — 5-Node Pipeline)</text>
+  <rect x="75" y="438" width="185" height="145" rx="10" fill="#162238" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="167" y="468" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Clause Agent</text>
+  <text x="167" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Extracts obligations &amp;</text>
+  <text x="167" y="510" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">operative definitions</text>
+  <text x="167" y="534" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Resets attempts = 0</text>
+  <text x="167" y="556" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Bypassed if deep_dive</text>
+  <rect x="292" y="438" width="185" height="145" rx="10" fill="#162238" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="384" y="468" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Risk Agent</text>
+  <text x="384" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Identifies liabilities,</text>
+  <text x="384" y="510" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">caps &amp; breach triggers</text>
+  <text x="384" y="534" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Uses history[-6:]</text>
+  <text x="384" y="556" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">+4.0% GT Recall gain</text>
+  <rect x="509" y="438" width="185" height="145" rx="10" fill="#162238" stroke="#8B5CF6" stroke-width="1.5"/>
+  <text x="601" y="468" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Judge Agent</text>
+  <text x="601" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Synthesizes 14-field</text>
+  <text x="601" y="510" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">JudgeDecision JSON</text>
+  <text x="601" y="534" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Injects critique on retry</text>
+  <text x="601" y="556" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">attempts += 1</text>
+  <rect x="726" y="438" width="185" height="145" rx="10" fill="#162238" stroke="#06B6D4" stroke-width="1.5"/>
+  <text x="818" y="468" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Verifier Agent</text>
+  <text x="818" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Adversarial NLI audit</text>
+  <text x="818" y="510" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">vs. Context[:3000]</text>
+  <text x="818" y="534" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">VerificationReport</text>
+  <text x="818" y="556" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">28.0% rewrite rate</text>
+  <rect x="943" y="438" width="185" height="145" rx="10" fill="#162238" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1035" y="468" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC">Trust Gate</text>
+  <text x="1035" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">Calibrates confidence</text>
+  <text x="1035" y="510" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#CBD5E1">&amp; seals SSE output</text>
+  <text x="1035" y="534" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Unresolved -&gt; conf=50</text>
+  <text x="1035" y="556" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">2.0% flag rate (1/50)</text>
+  <line x1="260" y1="510" x2="289" y2="510" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="477" y1="510" x2="506" y2="510" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="694" y1="510" x2="723" y2="510" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="911" y1="510" x2="940" y2="510" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 818 438 C 818 398, 601 398, 601 435" fill="none" stroke="#EC4899" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowPink)"/>
+  <text x="710" y="410" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#F472B6">Reflection Loop (Max 2 Passes | fail_rewrite)</text>
+  <rect x="50" y="640" width="1100" height="120" rx="14" fill="#131D31" stroke="#475569" stroke-width="1.5"/>
+  <text x="600" y="668" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">6. EnterpriseLLMGateway — Automated Multi-Provider Failover &amp; Cooldown Routing (100% Completion on N=50 CUAD v1)</text>
+  <rect x="75" y="688" width="240" height="52" rx="8" fill="#0F172A" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="195" y="712" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F8FAFC">Groq Cloud (Primary)</text>
+  <text x="195" y="729" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Llama 3.3 70B Versatile</text>
+  <rect x="345" y="688" width="240" height="52" rx="8" fill="#0F172A" stroke="#10B981" stroke-width="1.2"/>
+  <text x="465" y="712" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F8FAFC">Google Gemini</text>
+  <text x="465" y="729" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Gemini 2.5 Flash / Pro</text>
+  <rect x="615" y="688" width="240" height="52" rx="8" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.2"/>
+  <text x="735" y="712" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F8FAFC">OpenRouter</text>
+  <text x="735" y="729" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">DeepSeek / Llama Fallback</text>
+  <rect x="885" y="688" width="240" height="52" rx="8" fill="#0F172A" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="1005" y="712" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#F8FAFC">Cloudflare Workers AI</text>
+  <text x="1005" y="729" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Edge Redundancy Tier</text>
+</svg>

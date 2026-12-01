@@ -1,0 +1,53 @@
+graph TB
+    subgraph ClientTier ["Presentation Tier (Next.js 16 / Cloudflare Pages)"]
+        User(["Legal Practitioner / User"]) --> UI["Next.js 16 Workspace UI (React 19)"]
+        UI --> AuthGate["Supabase Auth Session Guard (JWT)"]
+        UI --> DocViewer["In-Browser PDF Viewer (react-pdf)"]
+        UI --> BFFProxy["Next.js Route Handlers & Server Actions (BFF Shield)"]
+    end
+
+    subgraph APITier ["API Gateway & Orchestration (FastAPI / Stateless Render Docker)"]
+        BFFProxy -->|HTTPS + X-API-Key| Security["Constant-Time API Key & Tenant (user_id) Validator"]
+        Security --> RateLimiter["SlowAPI Rate Limiter (10 req/min)"]
+        RateLimiter --> APIRouter["FastAPI v1 API Router"]
+    end
+
+    subgraph StorageTier ["Cloud Persistence Tier (Supabase)"]
+        APIRouter -->|Authenticated HTTP| ObjStore[("Supabase Private Storage (Raw Documents)")]
+        APIRouter -->|psycopg Pool| PGDB[("Supabase PostgreSQL (Relational + Dual-Tier Memory)")]
+        PGVector[("Supabase pgvector (document_chunks, 768-dim, user_id scoped)")]
+    end
+
+    subgraph IngestionRAG ["Document Ingestion & Retrieval Tier"]
+        APIRouter --> Extractor["Multi-Format Parser Registry (PyMuPDF / Tesseract OCR)"]
+        Extractor --> Chunker["Sliding Window Chunker (~1000 chars, ~200-char overlap)"]
+        Chunker --> Embedder["Google gemini-embedding-001 (768-dim HTTP Batch)"]
+        Embedder --> PGVector
+        
+        APIRouter -->|Query + user_id| HybridRRF["Weighted Clean Hybrid RRF (0.80 Dense + 0.20 Clean BM25, k=60)"]
+        PGVector -.->|Top-20 Cosine Pool| HybridRRF
+    end
+
+    subgraph AgentTier ["Stateful Multi-Agent Reasoning Tier (LangGraph)"]
+        HybridRRF -->|Top-6 Evidence Chunks| ClauseAgent["Clause Analyzer Agent"]
+        ClauseAgent --> RiskAgent["Legal Risk Assessor Agent"]
+        RiskAgent --> JudgeAgent["Lead Legal Judge Agent (14-Field JudgeDecision)"]
+        JudgeAgent --> Verifier["Adversarial NLI Verifier Agent"]
+        
+        Verifier -->|Fail & Attempts < 2| JudgeAgent
+        Verifier -->|Pass or Max 2 Passes| TrustGate["Trust Gatekeeper & Confidence Calibrator"]
+    end
+
+    subgraph InferenceTier ["Enterprise LLM Gateway Tier"]
+        ClauseAgent -.-> LLMGateway["EnterpriseLLMGateway (Failover & Cooldown)"]
+        RiskAgent -.-> LLMGateway
+        JudgeAgent -.-> LLMGateway
+        Verifier -.-> LLMGateway
+        
+        LLMGateway --> Groq["Groq Cloud (Llama 3.3 70B)"]
+        LLMGateway --> Gemini["Google Gemini (2.5 Flash / Pro)"]
+        LLMGateway --> OpenRouter["OpenRouter (DeepSeek / Llama)"]
+        LLMGateway --> Cloudflare["Cloudflare Workers AI"]
+    end
+
+    TrustGate -->|SSE Stream event: complete| UI

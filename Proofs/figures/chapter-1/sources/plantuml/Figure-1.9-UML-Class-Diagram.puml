@@ -1,0 +1,134 @@
+@startuml Figure-1.9-UML-Class-Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "backend.app.agents.graph" {
+    class JudgeDecision {
+        +final_verdict: String
+        +risk_level: String
+        +risk_percentage: Integer
+        +confidence_score: Integer
+        +exposure_type: String
+        +impact: String
+        +likelihood: String
+        +metadata_parties: String
+        +metadata_jurisdiction: String
+        +metadata_governing_law: String
+        +original_text: String
+        +xai_analysis: String
+        +safe_alternative: String
+        +strategic_action_plan: String
+    }
+
+    class VerificationReport {
+        +is_faithful: Boolean
+        +critique: String
+    }
+
+    class AgentWorkflow {
+        +clause_agent(state: AgentState): Dict
+        +risk_agent(state: AgentState): Dict
+        +judge_agent(state: AgentState): Dict
+        +verifier_agent(state: AgentState): Dict
+        +trust_gate_node(state: AgentState): Dict
+        +should_rejudge(state: AgentState): String
+        +build_agent_graph(): CompiledGraph
+    }
+}
+
+package "backend.app.retrieval.vector_store" {
+    class GeminiHTTPEmbeddingFunction {
+        -api_key: String
+        -model: String = "gemini-embedding-001"
+        -dimensions: Integer = 768
+        +__call__(input: List<String>): List<List<Float>>
+    }
+
+    class VectorDatabase {
+        -db_url: String
+        -embedding_fn: GeminiHTTPEmbeddingFunction
+        -_tokenize_clean(text: String): List<String>
+        +index_document(parsed_doc: ParsedDocument, user_id: String): void
+        +search(query: String, user_id: String, document_ids: List, n_results: Integer): Dict
+        +delete_document_embeddings(filename: String, user_id: String): Integer
+    }
+}
+
+package "backend.app.core" {
+    class EnterpriseLLMGateway {
+        -providers: Dict
+        -cooldowns: Dict
+        +invoke_with_failover(prompt: Any, schema: Any, estimated_tokens: Integer): Any
+        +get_available_provider(): String
+    }
+
+    class SupabaseStorageClient {
+        -storage_url: String
+        -bucket_name: String
+        +upload_file(file_bytes: Bytes, storage_path: String): String
+        +download_file(storage_path: String): Bytes
+        +delete_file(storage_path: String): Boolean
+    }
+}
+
+package "backend.app.db.models" {
+    class DocumentRecord {
+        +id: Integer
+        +user_id: String
+        +filename: String
+        +file_hash: String
+        +file_type: String
+        +file_size: Integer
+        +status: String
+        +storage_path: String
+        +deleted_at: DateTime
+        +created_at: DateTime
+    }
+
+    class DocumentChunk {
+        +id: String
+        +user_id: String
+        +filename: String
+        +page_number: Integer
+        +content: String
+        +embedding: Vector(768)
+        +created_at: DateTime
+    }
+
+    class ConversationThread {
+        +id: String
+        +user_id: String
+        +title: String
+        +created_at: DateTime
+    }
+
+    class ChatMessage {
+        +id: Integer
+        +thread_id: String
+        +role: String
+        +content: String
+        +citations: Dict
+        +created_at: DateTime
+    }
+
+    class QueryAudit {
+        +id: Integer
+        +thread_id: String
+        +execution_time_ms: Float
+        +risk_level: String
+        +confidence_score: Integer
+        +audit_metadata: Dict
+        +created_at: DateTime
+    }
+}
+
+AgentWorkflow ..> JudgeDecision : produces
+AgentWorkflow ..> VerificationReport : evaluates
+AgentWorkflow ..> EnterpriseLLMGateway : calls
+VectorDatabase *-- GeminiHTTPEmbeddingFunction : embeds via
+VectorDatabase ..> DocumentChunk : queries & upserts
+ConversationThread "1" o-- "0..*" ChatMessage : tracks
+ConversationThread "1" o-- "0..*" QueryAudit : records
+DocumentRecord ..> VectorDatabase : vectorized by
+DocumentRecord ..> SupabaseStorageClient : persisted by
+@enduml

@@ -1,0 +1,25 @@
+{
+  "dataset": "CUAD v1 (Hendrycks et al., NeurIPS 2021)",
+  "contracts_evaluated": 50,
+  "single_llm_rag_baseline": {
+    "quote_groundedness": 0.96,
+    "cuad_gt_recall": 0.84,
+    "mean_confidence": 90.32,
+    "mean_latency_s": 7.04
+  },
+  "amalda_no_verifier": {
+    "quote_groundedness": 0.94,
+    "cuad_gt_recall": 0.88,
+    "mean_confidence": 90.64,
+    "mean_latency_s": 34.38
+  },
+  "amalda_full_with_verifier_trust_gate": {
+    "quote_groundedness": 0.94,
+    "cuad_gt_recall": 0.82,
+    "mean_confidence": 90.0,
+    "mean_verification_attempts": 1.28,
+    "self_correction_rate": 0.28,
+    "trust_gate_flag_rate": 0.02,
+    "mean_latency_s": 40.56
+  }
+}

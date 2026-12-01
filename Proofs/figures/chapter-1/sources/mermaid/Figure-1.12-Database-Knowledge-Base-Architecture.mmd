@@ -1,0 +1,84 @@
+erDiagram
+    document_records {
+        int id PK
+        text user_id
+        varchar filename
+        varchar file_hash
+        varchar file_type
+        int file_size
+        varchar status
+        varchar storage_path
+        timestamptz deleted_at
+        timestamptz created_at
+    }
+
+    conversation_threads {
+        varchar id PK
+        text user_id
+        varchar title
+        timestamptz created_at
+    }
+
+    chat_messages {
+        int id PK
+        varchar thread_id FK
+        varchar role
+        text content
+        json citations
+        timestamptz created_at
+    }
+
+    query_audits {
+        int id PK
+        varchar thread_id FK
+        float execution_time_ms
+        varchar risk_level
+        int confidence_score
+        json audit_metadata
+        timestamptz created_at
+    }
+
+    analysis_jobs {
+        varchar id PK
+        int document_id FK
+        varchar status
+        int total_chunks
+        int completed_chunks
+        int failed_chunks
+        timestamptz created_at
+    }
+
+    work_units {
+        varchar id PK
+        varchar job_id FK
+        int chunk_index
+        int page_start
+        text payload_text
+        varchar status
+        int attempt_count
+        text error_message
+    }
+
+    ingestion_jobs {
+        int id PK
+        varchar filename
+        int total_pages
+        int processed_pages
+        varchar status
+    }
+
+    document_chunks {
+        text id PK
+        text user_id
+        text filename
+        int page_number
+        text content
+        vector embedding_768_dim
+        timestamptz created_at
+    }
+
+    document_records ||--o{ analysis_jobs : "spawns"
+    analysis_jobs ||--o{ work_units : "decomposes into"
+    conversation_threads ||--o{ chat_messages : "contains"
+    conversation_threads ||--o{ query_audits : "evaluated by"
+    document_records ||--o{ document_chunks : "vectorized into (pgvector)"

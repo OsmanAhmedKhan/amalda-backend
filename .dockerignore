@@ -1,8 +1,8 @@
 # Git
-.git
+.git/
 .gitignore
 
-# Python
+# Python & Testing
 __pycache__/
 *.py[cod]
 *$py.class
@@ -10,16 +10,36 @@ __pycache__/
 venv/
 env/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Local Data, Benchmarks & Logs
+# Local Data, Benchmarks, Research & Docs
 data/
 logs/
 chroma_storage/
 benchmarks/
+research/
 research_evidence/
+Proofs/
 tests/
+app/tests/
+scripts/
 alembic/versions/*.pyc
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+*.log
+*.md
 
 # Secrets
 .env
 .env.*
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,57 @@
+graph TD
+    subgraph FastAPIModule ["FastAPI App Root (backend/main.py)"]
+        MainApp["FastAPI Instance"] --> Lifespan["Lifespan Context Manager"]
+        MainApp --> CORS["CORSMiddleware"]
+        MainApp --> RequestID["RequestIDMiddleware"]
+        MainApp --> SlowAPI["SlowAPILimiter"]
+    end
+
+    subgraph APIEndpoints ["API Routers (backend/app/api/v1/)"]
+        APIRouter["api_router.py"]
+        DocRouter["endpoints/documents.py"]
+        AnalysisRouter["endpoints/analysis.py"]
+        APIRouter --> DocRouter & AnalysisRouter
+    end
+
+    subgraph AgentsModule ["Multi-Agent Reasoning (backend/app/agents/)"]
+        StateGraphComp["graph.py: build_agent_graph()"]
+        ClauseNode["clause_agent()"]
+        RiskNode["risk_agent()"]
+        JudgeNode["judge_agent()"]
+        VerifierNode["verifier_agent()"]
+        TrustGateNode["trust_gate_node()"]
+        StateGraphComp --> ClauseNode --> RiskNode --> JudgeNode --> VerifierNode --> TrustGateNode
+        VerifierNode -.->|fail_rewrite (Max 2 Passes)| JudgeNode
+    end
+
+    subgraph CoreModule ["Core Infrastructure (backend/app/core/ & services/)"]
+        LLMGateway["llm_gateway.py: EnterpriseLLMGateway"]
+        StorageClient["Supabase Private Storage Client (httpx)"]
+        MemoryService["memory_service.py: Dual-Tier Memory"]
+        SecurityModule["security.py: get_api_key() & Tenant user_id"]
+    end
+
+    subgraph RetrievalModule ["Retrieval & Parsing (backend/app/retrieval/ & parsers/)"]
+        VecStore["vector_store.py: VectorDatabase (pgvector + 80/20 Clean RRF)"]
+        ExtRegistry["parsers/registry.py: ExtractorRegistry"]
+        PDFParser["parsers/pdf_parser.py (PyMuPDF + Tesseract OCR)"]
+        QueueWorker["workers/db_queue.py: document_worker_loop"]
+    end
+
+    subgraph DBModule ["Database Entities (backend/app/db/)"]
+        SessionPool["session.py: Supabase PostgreSQL Pool"]
+        SQLAModels["models.py: SQLAlchemy Multi-Tenant Models"]
+    end
+
+    MainApp --> APIRouter
+    AnalysisRouter --> StateGraphComp
+    AnalysisRouter --> VecStore
+    AnalysisRouter --> MemoryService
+    DocRouter --> ExtRegistry
+    DocRouter --> StorageClient
+    QueueWorker --> PDFParser
+    QueueWorker --> VecStore
+    QueueWorker --> SessionPool
+    MemoryService --> SessionPool
+    ClauseNode & RiskNode & JudgeNode & VerifierNode --> LLMGateway
+    DocRouter & AnalysisRouter --> SecurityModule

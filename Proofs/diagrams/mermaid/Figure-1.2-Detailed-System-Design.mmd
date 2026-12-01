@@ -1,0 +1,49 @@
+graph LR
+    subgraph Client ["Client Browser (Next.js 16 / Cloudflare Pages)"]
+        A[User Interface] -->|Action| B[Server Action / BFF Proxy Route]
+        B -->|Fetch| C[Blob Object Loader]
+        C -->|Render| D[react-pdf Component]
+    end
+
+    subgraph FastAPI ["FastAPI Backend (Stateless Render Container)"]
+        E[RequestID Middleware] --> F[CORS Middleware]
+        F --> G[SlowAPI RateLimiter]
+        G --> H[get_api_key & Tenant user_id Validator]
+        
+        H --> I[Endpoints: /documents]
+        H --> J[Endpoints: /analyze/stream]
+        
+        I --> K[DocumentIngestionPipeline]
+        K --> L[MIME Sniffer, PyMuPDF & Tesseract OCR]
+        L --> M[Worker Queue & gemini-embedding-001 768-d]
+        
+        J --> N[Weighted Clean HybridSearch Engine]
+        N --> O[Stop-Word Filtered BM25Okapi 0.20]
+        N --> P[pgvector Dense Cosine Query 0.80]
+        
+        O & P --> Q[Weighted RRF Combiner k=60]
+        Q --> R[LangGraph 5-Node StateGraph]
+    end
+
+    subgraph Storage ["Supabase Cloud Persistence"]
+        S[(Supabase PostgreSQL Relational & Dual-Tier Memory)]
+        T[(Supabase Private Storage)]
+        U[(Supabase pgvector document_chunks 768-d)]
+    end
+
+    subgraph LLMCluster ["LLM Inference & Embedding Cluster"]
+        V[EnterpriseLLMGateway]
+        W[Groq Cloud]
+        X[Google Gemini]
+        Y[OpenRouter]
+        Z[Cloudflare Workers AI]
+    end
+
+    B -->|HTTPS POST X-API-Key| E
+    K -->|Store Raw File| T
+    M -->|Status Updates| S
+    M -->|Upsert Vectors| U
+    P -->|Tenant-Scoped Vector Query| U
+    R -->|Multi-Agent Prompts| V
+    V --> W & X & Y & Z
+    J -->|SSE Stream Events| A
