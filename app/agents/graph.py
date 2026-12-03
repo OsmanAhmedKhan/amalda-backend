@@ -1,11 +1,12 @@
 import logging
-from typing import TypedDict, List, Dict, Optional
+from typing import TypedDict, List, Dict, Optional, Any
 from langgraph.graph import StateGraph, END
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
 from app.core.llm_gateway import llm_gateway
+from app.core.legal_presets import build_user_context_block, normalize_user_profile
 
 logger = logging.getLogger("AMALDA_API")
 
@@ -19,8 +20,8 @@ class JudgeDecision(BaseModel):
     impact: str = Field(description="Must be exactly: High, Medium, or Low")
     likelihood: str = Field(description="Must be exactly: High, Medium, or Low")
     metadata_parties: str = Field(description="The parties involved in the contract. (Use 'Unknown' if not found)")
-    metadata_jurisdiction: str = Field(description="The legal jurisdiction. (Use 'Unknown' if not found)")
-    metadata_governing_law: str = Field(description="The governing law. (Use 'Unknown' if not found)")
+    metadata_jurisdiction: str = Field(description="The legal jurisdiction. (Use fallback jurisdiction if not found in contract)")
+    metadata_governing_law: str = Field(description="The governing law. (Use fallback governing law if not found in contract)")
     original_text: str = Field(description="The exact risky clause from the document.")
     xai_analysis: str = Field(description="Explainable AI reasoning on WHY this is a risk. MUST BE PLAIN TEXT PARAGRAPHS. NO MARKDOWN TABLES.")
     safe_alternative: str = Field(description="A legally sound revision of the clause.")
@@ -37,6 +38,7 @@ class AgentState(TypedDict):
     thread_id: Optional[str]
     retrieved_context: str
     conversation_history: List[Dict[str, str]]
+    user_profile: Optional[Dict[str, Any]]
     clause_analysis: str
     risk_analysis: str
     is_deep_dive: bool
@@ -75,7 +77,9 @@ standard_retry = retry(
     stop=stop_after_attempt(2),
     wait=wait_exponential(multiplier=1, min=1, max=5),
     retry=retry_if_exception_type(Exception),
-    before_sleep=lambda retry_state: logger.warning(f"⚠️ Retrying Agent call... Attempt {retry_state.attempt_number}"),
+    before_sleep=lambda retry_state: logger.warning(
+        f"⚠️ Retrying Agent call... Attempt {retry_state.attempt_number}"
+    ),
 )
 
 
@@ -88,10 +92,14 @@ def clause_agent(state: AgentState):
             "verification_critique": "",
         }
 
+    user_context = build_user_context_block(state.get("user_profile"))
+
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are an expert legal Clause Analyzer.
 Extract and explain the legal obligations directly relevant to the query.
 Base your analysis strictly on the provided Document Context. Do not invent clauses.
+
+{user_context}
 
 Recent Conversation History:
 {history}
@@ -102,6 +110,7 @@ Document Context:
     ])
 
     formatted_prompt = prompt.invoke({
+        "user_context": user_context,
         "history": _format_history(state.get("conversation_history")),
         "context": state["retrieved_context"],
         "query": state["query"],
@@ -121,9 +130,13 @@ def risk_agent(state: AgentState):
     if state.get("is_deep_dive"):
         return {"risk_analysis": "Bypassed for conversational query."}
 
+    user_context = build_user_context_block(state.get("user_profile"))
+
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are an expert Legal Risk Assessor.
-Identify liabilities, penalties, or legal exposures based solely on the extracted clauses and context.
+Identify liabilities, penalties, or legal exposures based solely on the extracted clauses and context, calibrated to the active jurisdiction and review style below.
+
+{user_context}
 
 Recent Conversation History:
 {history}
@@ -134,6 +147,7 @@ Document Context:
     ])
 
     formatted_prompt = prompt.invoke({
+        "user_context": user_context,
         "history": _format_history(state.get("conversation_history")),
         "context": state["retrieved_context"],
         "query": state["query"],
@@ -146,12 +160,16 @@ Document Context:
 @standard_retry
 def judge_agent(state: AgentState):
     history_text = _format_history(state.get("conversation_history"))
+    user_context = build_user_context_block(state.get("user_profile"))
+    profile = normalize_user_profile(state.get("user_profile"))
 
     if state.get("is_deep_dive"):
         sys_prompt = """You are a Senior Legal Counsel advising a client.
 Your ONLY job is to execute the user's specific request (e.g., drafting an email, summarizing text, predicting outcomes, answering follow-up questions) using the provided document context and conversation history.
 Do NOT perform a risk audit unless explicitly asked.
 Do NOT output JSON. Use clean, professional Markdown paragraphs.
+
+{user_context}
 
 Recent Conversation History:
 {history}
@@ -168,6 +186,7 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
         ])
 
         formatted_prompt = prompt.invoke({
+            "user_context": user_context,
             "history": history_text,
             "context": state["retrieved_context"][:5000],
             "query": state["query"],
@@ -184,11 +203,13 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
             "verification_critique": "PASS",
         }
 
-    sys_prompt = """You are the Lead Legal Judge. Synthesize the analyses into an authoritative final structured verdict.
+    sys_prompt = """You are the Lead Legal Judge. Synthesize the analyses into an authoritative final structured verdict calibrated to the active jurisdiction and review style below.
+
+{user_context}
 
 CRITICAL CONSTRAINTS:
-1. 'original_text' must be a direct quote.
-2. If information is missing, use "Unknown" or 50.
+1. 'original_text' must be a direct quote from the contract.
+2. If the contract does not specify jurisdiction or governing law, use the Default Fallback Jurisdiction above.
 3. DO NOT OUTPUT MARKDOWN TABLES IN ANY JSON FIELD. Use standard paragraphs only.
 
 Recent Conversation History:
@@ -209,6 +230,7 @@ Risk Analysis: {risk_analysis}"""
     ])
 
     formatted_prompt = prompt.invoke({
+        "user_context": user_context,
         "history": history_text,
         "clause_analysis": state["clause_analysis"],
         "risk_analysis": state["risk_analysis"],
@@ -219,6 +241,10 @@ Risk Analysis: {risk_analysis}"""
         formatted_prompt, schema=JudgeDecision, estimated_tokens=2500
     )
 
+    resolved_jurisdiction = decision.metadata_jurisdiction
+    if not resolved_jurisdiction or resolved_jurisdiction.strip().lower() == "unknown":
+        resolved_jurisdiction = profile["default_jurisdiction"]
+
     return {
         "final_verdict": decision.final_verdict,
         "risk_level": decision.risk_level,
@@ -228,7 +254,7 @@ Risk Analysis: {risk_analysis}"""
         "impact": decision.impact,
         "likelihood": decision.likelihood,
         "metadata_parties": decision.metadata_parties,
-        "metadata_jurisdiction": decision.metadata_jurisdiction,
+        "metadata_jurisdiction": resolved_jurisdiction,
         "metadata_governing_law": decision.metadata_governing_law,
         "original_text": decision.original_text,
         "xai_analysis": decision.xai_analysis,

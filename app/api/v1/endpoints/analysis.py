@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc
 
 from app.core.security import get_current_user
+from app.core.legal_presets import normalize_user_profile
 from app.schemas.api_models import AnalysisResponse
 from app.core.rate_limit import limiter
 from app.db.session import SessionLocal, get_db
@@ -49,7 +50,6 @@ def _retrieve_context_and_history(
 
     db: Session = SessionLocal()
     try:
-        # If no thread_id was sent, reuse the latest thread for this user + document
         if not thread_id and target_docs:
             existing_thread = (
                 db.query(ConversationThread)
@@ -233,6 +233,7 @@ async def analyze_query(
     user_id = current_user["user_id"]
     request_data = await request.json()
     query_str = request_data.get("query", "")
+    user_profile = normalize_user_profile(request_data.get("user_profile"))
 
     try:
         vector_db = request.app.state.db
@@ -250,6 +251,7 @@ async def analyze_query(
             "thread_id": thread_id,
             "retrieved_context": evidence_text,
             "conversation_history": conversation_history,
+            "user_profile": user_profile,
             "is_deep_dive": request_data.get("is_deep_dive", True),
             "verification_attempts": 0,
             "verification_critique": "",
@@ -305,9 +307,11 @@ async def analyze_query_stream(
     request_data = await request.json()
     query_str = request_data.get("query", "")
     is_deep_dive = request_data.get("is_deep_dive", True)
+    user_profile = normalize_user_profile(request_data.get("user_profile"))
 
     logger.info(
-        f"Starting SSE stream analysis for user={user_id} query='{query_str}' (Deep Dive: {is_deep_dive})"
+        f"Starting SSE stream analysis for user={user_id} jurisdiction={user_profile['default_jurisdiction']} "
+        f"style={user_profile['risk_sensitivity']} deep_dive={is_deep_dive}"
     )
 
     async def event_generator() -> AsyncGenerator[str, None]:
@@ -331,6 +335,7 @@ async def analyze_query_stream(
                 "thread_id": thread_id,
                 "retrieved_context": evidence_text,
                 "conversation_history": conversation_history,
+                "user_profile": user_profile,
                 "is_deep_dive": is_deep_dive,
                 "verification_attempts": 0,
                 "verification_critique": "",
@@ -401,7 +406,7 @@ async def analyze_query_stream(
                 "likelihood": str(final_state.get("likelihood", "Medium")),
                 "metadata_parties": str(final_state.get("metadata_parties", "Unknown Parties")),
                 "metadata_jurisdiction": str(
-                    final_state.get("metadata_jurisdiction", "Local Jurisdiction")
+                    final_state.get("metadata_jurisdiction", user_profile["default_jurisdiction"])
                 ),
                 "metadata_governing_law": str(
                     final_state.get("metadata_governing_law", "Standard Contract Law")
@@ -415,7 +420,11 @@ async def analyze_query_stream(
             }
 
             duration_ms = int((time.perf_counter() - start_time) * 1000)
-            rich_meta = {k: v for k, v in complete_payload.items() if k not in ("query", "retrieved_evidence", "final_verdict")}
+            rich_meta = {
+                k: v
+                for k, v in complete_payload.items()
+                if k not in ("query", "retrieved_evidence", "final_verdict")
+            }
             await asyncio.to_thread(
                 _record_audit_and_messages,
                 thread_id,
