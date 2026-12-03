@@ -34,7 +34,8 @@ GLOBAL_HTTPX_CLIENT = httpx.Client(
     limits=httpx.Limits(max_keepalive_connections=50, max_connections=100),
 )
 
-DEFAULT_MAX_OUTPUT_TOKENS = 4096
+# 8192 gives reasoning models (e.g., openai/gpt-oss-120b) full headroom for thinking + output
+DEFAULT_MAX_OUTPUT_TOKENS = 8192
 
 
 class ExecutionEngine(ABC):
