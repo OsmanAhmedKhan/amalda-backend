@@ -135,6 +135,7 @@ def risk_agent(state: AgentState):
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are an expert Legal Risk Assessor.
 Identify liabilities, penalties, or legal exposures based solely on the extracted clauses and context, calibrated to the active jurisdiction and review style below.
+Cite verified statutory provisions and established legal doctrines only; never guess or fabricate case names.
 
 {user_context}
 
@@ -166,8 +167,12 @@ def judge_agent(state: AgentState):
     if state.get("is_deep_dive"):
         sys_prompt = """You are a Senior Legal Counsel advising a client.
 Your ONLY job is to execute the user's specific request (e.g., drafting an email, summarizing text, predicting outcomes, answering follow-up questions) using the provided document context and conversation history.
-Do NOT perform a risk audit unless explicitly asked.
-Do NOT output JSON. Use clean, professional Markdown paragraphs.
+
+CRITICAL QUALITY & FORMATTING RULES:
+1. Do NOT perform a JSON risk audit unless explicitly asked.
+2. CITATION INTEGRITY: Cite verified statutory provisions, contract clauses, and established legal doctrines. NEVER guess, fabricate, self-correct mid-sentence, or repeat uncertain case-law citations. If you are not 100% certain of an exact case name and citation, rely on the governing statute or legal doctrine instead.
+3. CLEAN FORMATTING: Use clean Markdown headings (###), concise paragraphs, blockquotes (>), and bullet/numbered lists. Avoid raw HTML tags (such as <br>) and avoid complex Markdown tables.
+4. Keep your reasoning authoritative, crisp, and directly actionable.
 
 {user_context}
 
@@ -209,8 +214,9 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
 
 CRITICAL CONSTRAINTS:
 1. 'original_text' must be a direct quote from the contract.
-2. If the contract does not specify jurisdiction or governing law, use the Default Fallback Jurisdiction above.
-3. DO NOT OUTPUT MARKDOWN TABLES IN ANY JSON FIELD. Use standard paragraphs only.
+2. If the contract explicitly states a governing law or jurisdiction, you MUST use THAT stated law/jurisdiction. Only use the Default Fallback Jurisdiction if the contract is silent.
+3. CITATION INTEGRITY: Cite verified statutory provisions and established legal doctrines. NEVER guess, fabricate, or repeat uncertain case-law citations.
+4. DO NOT OUTPUT MARKDOWN TABLES OR HTML TAGS IN ANY JSON FIELD. Use standard plain-text paragraphs only.
 
 Recent Conversation History:
 {history}
