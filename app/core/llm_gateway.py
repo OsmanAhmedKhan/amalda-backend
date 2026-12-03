@@ -14,7 +14,7 @@ from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from app.core.config import settings
 
-# 🔥 SAAS GRADE: Suppress all third-party warnings — zero noise in production logs
+# Suppress third-party warnings — zero noise in production logs
 warnings.filterwarnings("ignore")
 logging.getLogger("langchain_google_genai").setLevel(logging.ERROR)
 logging.getLogger("langchain").setLevel(logging.ERROR)
@@ -23,16 +23,19 @@ logging.getLogger("httpcore").setLevel(logging.ERROR)
 
 logger = logging.getLogger("AMALDA_API")
 
-# AUDIT FIX 3: Global HTTPX Client for Connection Pooling
+# Global HTTPX Client for Connection Pooling
 # Prevents socket leaks and connection exhaustion during heavy parallel workloads.
 ssl_context = ssl.create_default_context(cafile=certifi.where())
 GLOBAL_HTTPX_CLIENT = httpx.Client(
-    http1=True, 
-    http2=False, 
-    verify=ssl_context, 
-    timeout=httpx.Timeout(45.0, connect=15.0), # Explicit connect timeout
-    limits=httpx.Limits(max_keepalive_connections=50, max_connections=100) # Enforced bounds
+    http1=True,
+    http2=False,
+    verify=ssl_context,
+    timeout=httpx.Timeout(60.0, connect=15.0),
+    limits=httpx.Limits(max_keepalive_connections=50, max_connections=100),
 )
+
+DEFAULT_MAX_OUTPUT_TOKENS = 4096
+
 
 class ExecutionEngine(ABC):
     def __init__(self, provider_name: str, engine_id: str, api_key: str):
@@ -52,10 +55,12 @@ class ExecutionEngine(ABC):
         return self.status == "VERIFIED"
 
     @abstractmethod
-    def discover_and_verify(self): pass
+    def discover_and_verify(self):
+        pass
 
     @abstractmethod
-    def get_langchain_client(self, schema=None): pass
+    def get_langchain_client(self, schema=None, max_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS):
+        pass
 
 
 class GroqEngine(ExecutionEngine):
@@ -67,13 +72,14 @@ class GroqEngine(ExecutionEngine):
         self.status = "VERIFIED"
         logger.info(f"[Registry] {self.engine_id} registered. Model: {self.model} -> {self.status}")
 
-    def get_langchain_client(self, schema=None):
+    def get_langchain_client(self, schema=None, max_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS):
         llm = ChatGroq(
             model=self.model,
             api_key=self.api_key,
             temperature=0.0,
+            max_tokens=max_tokens,
             max_retries=0,
-            http_client=GLOBAL_HTTPX_CLIENT
+            http_client=GLOBAL_HTTPX_CLIENT,
         )
         return llm.with_structured_output(schema, method="json_mode", include_raw=False) if schema else llm
 
@@ -87,12 +93,13 @@ class GeminiEngine(ExecutionEngine):
         self.status = "VERIFIED"
         logger.info(f"[Registry] {self.engine_id} registered. Model: {self.model} -> {self.status}")
 
-    def get_langchain_client(self, schema=None):
+    def get_langchain_client(self, schema=None, max_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS):
         llm = ChatGoogleGenerativeAI(
             model=self.model,
             google_api_key=self.api_key,
             temperature=0.0,
-            max_retries=0
+            max_output_tokens=max_tokens,
+            max_retries=0,
         )
         return llm.with_structured_output(schema) if schema else llm
 
@@ -106,20 +113,21 @@ class OpenRouterEngine(ExecutionEngine):
         self.status = "VERIFIED"
         logger.info(f"[Registry] {self.engine_id} registered. Model: {self.model} -> {self.status}")
 
-    def get_langchain_client(self, schema=None):
+    def get_langchain_client(self, schema=None, max_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS):
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "HTTP-Referer": "https://amalda.ai",
-            "X-Title": "AMALDA"
+            "X-Title": "AMALDA",
         }
         llm = ChatOpenAI(
             base_url="https://openrouter.ai/api/v1",
             model=self.model,
             api_key=self.api_key,
             temperature=0.0,
+            max_tokens=max_tokens,
             max_retries=0,
             default_headers=headers,
-            http_client=GLOBAL_HTTPX_CLIENT
+            http_client=GLOBAL_HTTPX_CLIENT,
         )
         return llm.with_structured_output(schema, method="json_mode", include_raw=False) if schema else llm
 
@@ -152,13 +160,13 @@ class EnterpriseLLMGateway:
             candidates = [e for e in self.engines if e.is_healthy and now >= e.cooldown_until]
             if not candidates:
                 return None
-            
+
             min_load = min(e.active_requests for e in candidates)
             least_loaded = [e for e in candidates if e.active_requests == min_load]
-            
+
             chosen = least_loaded[self.rr_index % len(least_loaded)]
             self.rr_index = (self.rr_index + 1) % 1000000
-            
+
             with chosen.lock:
                 chosen.active_requests += 1
             return chosen
@@ -174,7 +182,7 @@ class EnterpriseLLMGateway:
     def _normalize_error(self, e: Exception) -> tuple[str, int]:
         err_str = str(e).lower()
         status_code = getattr(e, "status_code", 500)
-        
+
         if "401" in err_str or "unauthorized" in err_str:
             return ("AUTH_ERROR", 401)
         if "403" in err_str:
@@ -209,10 +217,10 @@ class EnterpriseLLMGateway:
             except Exception as ex:
                 logger.error(f"Failed to inject schema into prompt: {ex}")
 
+        output_token_limit = max(DEFAULT_MAX_OUTPUT_TOKENS, int(estimated_tokens or 0))
         start_time = time.time()
         timeout_threshold = 240.0
-        
-        # AUDIT FIX 2: Bounded Retries
+
         max_attempts = 15
         attempts = 0
         schema_failures_this_run = 0
@@ -220,11 +228,14 @@ class EnterpriseLLMGateway:
         while attempts < max_attempts:
             attempts += 1
             engine = self._acquire_optimal_engine()
-            
+
             if not engine:
                 if time.time() - start_time > timeout_threshold:
-                    raise TimeoutError(f"[Gateway Fatal] 240s Timeout after {attempts} attempts. All execution engines currently exhausted/rate-limited.")
-                
+                    raise TimeoutError(
+                        f"[Gateway Fatal] 240s Timeout after {attempts} attempts. "
+                        "All execution engines currently exhausted/rate-limited."
+                    )
+
                 now = time.time()
                 cooldowns = [e.cooldown_until - now for e in self.engines if e.cooldown_until > now]
                 wait_time = max(1.0, min(min(cooldowns) if cooldowns else 3.0, 10.0))
@@ -233,7 +244,7 @@ class EnterpriseLLMGateway:
                 continue
 
             try:
-                llm = engine.get_langchain_client(schema)
+                llm = engine.get_langchain_client(schema, max_tokens=output_token_limit)
                 result = llm.invoke(prompt)
                 self._release_engine(engine, success=True)
                 return result
@@ -241,13 +252,13 @@ class EnterpriseLLMGateway:
             except Exception as e:
                 self._release_engine(engine, success=False)
                 err_category, status_code = self._normalize_error(e)
-                
+
                 with engine.lock:
                     if status_code in (401, 402, 403):
                         engine.status = "AUTH_FAILED"
                         engine.cooldown_until = time.time() + 3600
                         logger.error(f"[Engine Fatal] {engine.engine_id} disabled due to {err_category}.")
-                    
+
                     elif status_code in (429, 503):
                         backoff = 10.0
                         if hasattr(e, "response") and "retry-after" in getattr(e.response, "headers", {}):
@@ -256,25 +267,34 @@ class EnterpriseLLMGateway:
                             except Exception:
                                 pass
                         engine.cooldown_until = time.time() + backoff
-                        logger.warning(f"[Engine Throttled] {engine.engine_id} hit {err_category}. Cooldown: {backoff:.1f}s.")
-                        
+                        logger.warning(
+                            f"[Engine Throttled] {engine.engine_id} hit {err_category}. Cooldown: {backoff:.1f}s."
+                        )
+
                     elif status_code == 404:
                         engine.status = "MODEL_ERROR"
                         engine.cooldown_until = time.time() + 3600
-                        logger.error(f"[Engine Fatal] {engine.engine_id} disabled. Model unmapped ({err_category}).")
-                        
+                        logger.error(
+                            f"[Engine Fatal] {engine.engine_id} disabled. Model unmapped ({err_category})."
+                        )
+
                     elif status_code == 400:
                         schema_failures_this_run += 1
                         if schema_failures_this_run > 3:
-                            logger.debug(f"[Gateway] Schema validation exceeded retries, trying next engine.")
+                            logger.debug("[Gateway] Schema validation exceeded retries, trying next engine.")
                             continue
                         engine.cooldown_until = time.time() + 2.0
-                        logger.debug(f"[Engine] {engine.engine_id} schema retry {schema_failures_this_run}/3, failing over.")
-                    
+                        logger.debug(
+                            f"[Engine] {engine.engine_id} schema retry {schema_failures_this_run}/3, failing over."
+                        )
+
                     else:
                         engine.cooldown_until = time.time() + min(30, (2 ** min(engine.total_errors, 5)))
                         logger.error(f"[Engine Network] {engine.engine_id} hit {err_category}. Retrying later.")
-        
-        raise RuntimeError(f"[Gateway Fatal] Maximum attempts ({max_attempts}) exceeded. Aborting WorkUnit to prevent retry storm.")
+
+        raise RuntimeError(
+            f"[Gateway Fatal] Maximum attempts ({max_attempts}) exceeded. Aborting WorkUnit to prevent retry storm."
+        )
+
 
 llm_gateway = EnterpriseLLMGateway()
