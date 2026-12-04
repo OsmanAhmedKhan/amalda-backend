@@ -38,14 +38,14 @@ def _extract_text(value: Any) -> str:
 
 def _extract_thread_contract_metadata(db: Session, thread_id: str) -> str:
     """
-    Reads the most recent audit metadata (parties, jurisdiction, governing law) saved
-    on this thread so follow-up Deep Dive queries never lose the contract's governing law.
+    Reads the most recent structured Risk Audit metadata (parties, jurisdiction, governing law)
+    saved on this thread so follow-up Deep Dive queries never lose the contract's governing law.
     """
     ai_rows = (
         db.query(ChatMessage)
         .filter(ChatMessage.thread_id == thread_id, ChatMessage.role == "ai")
         .order_by(desc(ChatMessage.created_at))
-        .limit(15)
+        .limit(20)
         .all()
     )
 
@@ -57,6 +57,10 @@ def _extract_thread_contract_metadata(db: Session, thread_id: str) -> str:
         except Exception:
             continue
         if not isinstance(meta, dict):
+            continue
+
+        # Only trust structured Risk Audit findings (ignore Deep Dive turns)
+        if not meta.get("isRiskReport"):
             continue
 
         gov_law = str(meta.get("metadata_governing_law") or "").strip()
@@ -448,31 +452,44 @@ async def analyze_query_stream(
 
             await stream_task
 
-            complete_payload = {
-                "thread_id": thread_id,
-                "query": query_str,
-                "retrieved_evidence": evidence_text,
-                "final_verdict": _extract_text(final_state.get("final_verdict", "")),
-                "risk_level": str(final_state.get("risk_level", "UNKNOWN")),
-                "risk_percentage": int(final_state.get("risk_percentage", 50)),
-                "confidence_score": int(final_state.get("confidence_score", 85)),
-                "exposure_type": str(final_state.get("exposure_type", "Legal Liability")),
-                "impact": str(final_state.get("impact", "Medium")),
-                "likelihood": str(final_state.get("likelihood", "Medium")),
-                "metadata_parties": str(final_state.get("metadata_parties", "Unknown Parties")),
-                "metadata_jurisdiction": str(
-                    final_state.get("metadata_jurisdiction", user_profile["default_jurisdiction"])
-                ),
-                "metadata_governing_law": str(
-                    final_state.get("metadata_governing_law", "Standard Contract Law")
-                ),
-                "original_text": str(final_state.get("original_text", "")),
-                "xai_analysis": str(final_state.get("xai_analysis", "")),
-                "safe_alternative": str(final_state.get("safe_alternative", "")),
-                "strategic_action_plan": str(final_state.get("strategic_action_plan", "")),
-                "sources": sources,
-                "isRiskReport": not is_deep_dive,
-            }
+            if is_deep_dive:
+                complete_payload = {
+                    "thread_id": thread_id,
+                    "query": query_str,
+                    "retrieved_evidence": evidence_text,
+                    "final_verdict": _extract_text(final_state.get("final_verdict", "")),
+                    "risk_level": "UNKNOWN",
+                    "risk_percentage": 50,
+                    "confidence_score": int(final_state.get("confidence_score", 95)),
+                    "sources": sources,
+                    "isRiskReport": False,
+                }
+            else:
+                complete_payload = {
+                    "thread_id": thread_id,
+                    "query": query_str,
+                    "retrieved_evidence": evidence_text,
+                    "final_verdict": _extract_text(final_state.get("final_verdict", "")),
+                    "risk_level": str(final_state.get("risk_level", "UNKNOWN")),
+                    "risk_percentage": int(final_state.get("risk_percentage", 50)),
+                    "confidence_score": int(final_state.get("confidence_score", 85)),
+                    "exposure_type": str(final_state.get("exposure_type", "Legal Liability")),
+                    "impact": str(final_state.get("impact", "Medium")),
+                    "likelihood": str(final_state.get("likelihood", "Medium")),
+                    "metadata_parties": str(final_state.get("metadata_parties", "Unknown Parties")),
+                    "metadata_jurisdiction": str(
+                        final_state.get("metadata_jurisdiction", user_profile["default_jurisdiction"])
+                    ),
+                    "metadata_governing_law": str(
+                        final_state.get("metadata_governing_law", "Standard Contract Law")
+                    ),
+                    "original_text": str(final_state.get("original_text", "")),
+                    "xai_analysis": str(final_state.get("xai_analysis", "")),
+                    "safe_alternative": str(final_state.get("safe_alternative", "")),
+                    "strategic_action_plan": str(final_state.get("strategic_action_plan", "")),
+                    "sources": sources,
+                    "isRiskReport": True,
+                }
 
             duration_ms = int((time.perf_counter() - start_time) * 1000)
             rich_meta = {
