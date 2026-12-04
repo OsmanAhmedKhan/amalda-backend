@@ -86,6 +86,35 @@ def _extract_thread_contract_metadata(db: Session, thread_id: str) -> str:
     return ""
 
 
+def _retrieve_metadata_anchor_chunks(
+    vector_db,
+    user_id: str,
+    doc_filter: list[str],
+    existing_texts: set[str],
+) -> list[str]:
+    """
+    On long contracts (e.g., 50+ pages), the top-6 risk chunks often miss Page 1 (Parties)
+    and the Governing Law clause. Fetches 1 anchor chunk for each so metadata is always grounded.
+    """
+    anchor_queries = [
+        "agreement is made by and between parties effective date preamble",
+        "governing law governed by construed in accordance with laws of state jurisdiction",
+    ]
+    anchors: list[str] = []
+    for aq in anchor_queries:
+        try:
+            res = vector_db.search(aq, user_id=user_id, document_ids=doc_filter, n_results=1)
+            if res and res.get("documents") and res["documents"][0]:
+                chunk = res["documents"][0][0]
+                key = chunk.strip()[:120]
+                if chunk and len(chunk.strip()) > 30 and key not in existing_texts:
+                    existing_texts.add(key)
+                    anchors.append(chunk)
+        except Exception as e:
+            logger.debug(f"Metadata anchor search skipped: {e}")
+    return anchors
+
+
 def _retrieve_context_and_history(
     user_id: str,
     query: str,
@@ -135,6 +164,7 @@ def _retrieve_context_and_history(
         db.close()
 
     evidence_chunks = []
+    seen_snippets: set[str] = set()
     sources_payload = []
     doc_filter = target_docs if target_docs else None
 
@@ -151,6 +181,7 @@ def _retrieve_context_and_history(
             )
             for doc_text, meta in zip(docs, metas):
                 if doc_text and len(doc_text.strip()) > 30:
+                    seen_snippets.add(doc_text.strip()[:120])
                     evidence_chunks.append(f"\n{doc_text}")
                     safe_meta = meta or {}
                     sources_payload.append(
@@ -168,6 +199,16 @@ def _retrieve_context_and_history(
                     )
     except Exception as e:
         logger.warning(f"RAG search failed: {e}")
+
+    # Inject Parties & Governing Law anchor chunks on fresh threads so 50+ page contracts never miss them
+    anchor_block = ""
+    if not contract_metadata_header and doc_filter:
+        anchors = _retrieve_metadata_anchor_chunks(vector_db, user_id, doc_filter, seen_snippets)
+        if anchors:
+            anchor_block = (
+                "DOCUMENT METADATA EXCERPTS (PARTIES & GOVERNING LAW):\n"
+                + "\n\n".join(anchors)
+            )
 
     if not evidence_chunks:
         doc_label = target_docs[0] if target_docs else "Contract Document"
@@ -188,6 +229,8 @@ def _retrieve_context_and_history(
     sections = []
     if contract_metadata_header:
         sections.append(contract_metadata_header)
+    if anchor_block:
+        sections.append(anchor_block)
     if past_context:
         sections.append(past_context)
     sections.append("\n\n".join(evidence_chunks))
