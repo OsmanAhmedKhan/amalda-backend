@@ -1,4 +1,5 @@
 import logging
+import re
 from typing import TypedDict, List, Dict, Optional, Any
 from langgraph.graph import StateGraph, END
 from langchain_core.prompts import ChatPromptTemplate
@@ -9,6 +10,21 @@ from app.core.llm_gateway import llm_gateway
 from app.core.legal_presets import build_user_context_block, normalize_user_profile
 
 logger = logging.getLogger("AMALDA_API")
+
+# Strips unverified Westlaw (WL) and LEXIS docket strings (e.g., ", 2015 WL 123456 (Del. Super. Ct.)")
+_DOCKET_CITATION_RE = re.compile(
+    r",?\s*\b(?:19|20)\d{2}\s+(?:[A-Za-z.\s]{0,25})?(?:WL|LEXIS)\s+\d+(?:\s*\([^)]{0,60}\))?",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_docket_citations(text: str) -> str:
+    if not text:
+        return text
+    cleaned = _DOCKET_CITATION_RE.sub("", text)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
 
 
 class JudgeDecision(BaseModel):
@@ -67,7 +83,7 @@ def _format_history(history: Optional[List[Dict[str, str]]]) -> str:
     lines = []
     for msg in history[-6:]:
         role = msg.get("role", "user").upper()
-        content = str(msg.get("content", "")).strip()
+        content = _sanitize_docket_citations(str(msg.get("content", "")).strip())
         if content:
             lines.append(f"{role}: {content[:800]}")
     return "\n".join(lines) if lines else "None (start of conversation)."
@@ -198,9 +214,10 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
         })
 
         response = llm_gateway.invoke_with_failover(formatted_prompt, estimated_tokens=2500)
+        clean_verdict = _sanitize_docket_citations(str(response.content))
 
         return {
-            "final_verdict": response.content,
+            "final_verdict": clean_verdict,
             "risk_level": "UNKNOWN",
             "risk_percentage": 50,
             "confidence_score": 95,
@@ -252,7 +269,7 @@ Risk Analysis: {risk_analysis}"""
         resolved_jurisdiction = profile["default_jurisdiction"]
 
     return {
-        "final_verdict": decision.final_verdict,
+        "final_verdict": _sanitize_docket_citations(decision.final_verdict),
         "risk_level": decision.risk_level,
         "risk_percentage": decision.risk_percentage,
         "confidence_score": decision.confidence_score,
@@ -263,9 +280,9 @@ Risk Analysis: {risk_analysis}"""
         "metadata_jurisdiction": resolved_jurisdiction,
         "metadata_governing_law": decision.metadata_governing_law,
         "original_text": decision.original_text,
-        "xai_analysis": decision.xai_analysis,
+        "xai_analysis": _sanitize_docket_citations(decision.xai_analysis),
         "safe_alternative": decision.safe_alternative,
-        "strategic_action_plan": decision.strategic_action_plan,
+        "strategic_action_plan": _sanitize_docket_citations(decision.strategic_action_plan),
         "verification_attempts": state.get("verification_attempts", 0) + 1,
     }
 
