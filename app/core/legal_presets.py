@@ -155,6 +155,8 @@ def build_user_context_block(raw_profile: Optional[Dict[str, Any]]) -> str:
         f"- Fallback Statutory Reference: {j_preset['statutes']}\n"
         f"- Fallback Audit Priorities: {j_preset['focus']}\n"
         f"- Review Style ({s_preset['label']}): {s_preset['instruction']}\n"
-        "- Drafting Rule: When drafting emails, notices, or action plans, sign off using the Counsel Identity above "
-        "(never leave generic placeholders like '[Your Name/Title]' if the real name, title, or firm is provided)."
+        "- Drafting & Sign-Off Rule: Sign off using ONLY the exact Counsel Identity provided above. "
+        "NEVER invent, guess, or fabricate email addresses, phone numbers, or physical addresses (such as "
+        "'@amaldapartners.com' or '+1 555-...'). If a formal notice or letter requires contact details not provided "
+        "above, omit them or use clean bracketed placeholders like '[Email Address]'."
     )
