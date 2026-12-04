@@ -11,17 +11,26 @@ from app.core.legal_presets import build_user_context_block, normalize_user_prof
 
 logger = logging.getLogger("AMALDA_API")
 
-# Strips unverified Westlaw (WL) and LEXIS docket strings (e.g., ", 2015 WL 123456 (Del. Super. Ct.)")
+# Strips unverified Westlaw (WL) and LEXIS docket strings
 _DOCKET_CITATION_RE = re.compile(
     r",?\s*\b(?:19|20)\d{2}\s+(?:[A-Za-z.\s]{0,25})?(?:WL|LEXIS)\s+\d+(?:\s*\([^)]{0,60}\))?",
     re.IGNORECASE,
 )
 
+# Strips unverified reporter citations (e.g., ", 382 A.2d 822 (Del. 1979)", ", 201 Del. Sup. Ct. 2020")
+_REPORTER_CITATION_RE = re.compile(
+    r",?\s*\b\d{1,4}\s+(?:A\.(?:2d|3d)|F\.(?:2d|3d|4th|Supp\.?(?:\s*2d|\s*3d)?)|U\.S\.|S\.\s*Ct\.|"
+    r"N\.E\.(?:2d|3d)|N\.W\.(?:2d|3d)|S\.E\.(?:2d|3d)|S\.W\.(?:2d|3d)|P\.(?:2d|3d)|So\.(?:2d|3d)|"
+    r"Del\.(?:\s*Ch\.|\s*Super\.|\s*Sup\.\s*Ct\.)?)\s+\d+(?:\s*\([^)]{0,60}\))?",
+    re.IGNORECASE,
+)
 
-def _sanitize_docket_citations(text: str) -> str:
+
+def _sanitize_unverified_citations(text: str) -> str:
     if not text:
         return text
     cleaned = _DOCKET_CITATION_RE.sub("", text)
+    cleaned = _REPORTER_CITATION_RE.sub("", cleaned)
     cleaned = re.sub(r"\(\s*\)", "", cleaned)
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
     return cleaned.strip()
@@ -83,7 +92,7 @@ def _format_history(history: Optional[List[Dict[str, str]]]) -> str:
     lines = []
     for msg in history[-6:]:
         role = msg.get("role", "user").upper()
-        content = _sanitize_docket_citations(str(msg.get("content", "")).strip())
+        content = _sanitize_unverified_citations(str(msg.get("content", "")).strip())
         if content:
             lines.append(f"{role}: {content[:800]}")
     return "\n".join(lines) if lines else "None (start of conversation)."
@@ -151,7 +160,7 @@ def risk_agent(state: AgentState):
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are an expert Legal Risk Assessor.
 Identify liabilities, penalties, or legal exposures based solely on the extracted clauses and context, calibrated to the active jurisdiction and review style below.
-Cite verified statutory provisions and established legal doctrines only; never guess, fabricate, or repeat Westlaw (WL) or LEXIS docket numbers.
+Cite contract clauses, statutory provisions, and established legal doctrines ONLY. Do NOT cite case law ("X v. Y"), reporter numbers, or WL/LEXIS dockets unless explicitly named in the Document Context.
 
 {user_context}
 
@@ -186,7 +195,7 @@ Your ONLY job is to execute the user's specific request (e.g., drafting an email
 
 CRITICAL QUALITY & FORMATTING RULES:
 1. Do NOT perform a JSON risk audit unless explicitly asked.
-2. CITATION INTEGRITY: Cite verified statutory provisions, contract clauses, and established legal doctrines. NEVER guess, fabricate, self-correct mid-sentence, or output Westlaw (WL) or LEXIS docket numbers. Do NOT repeat unverified case names even if they appeared earlier in conversation history.
+2. ZERO CASE-LAW HALLUCINATION POLICY: Cite contract clauses, verified statutory provisions (e.g., UCC, Delaware Code, Indian Contract Act, UCTA), and established legal doctrines ONLY (e.g., mutual assent, consideration, implied covenant of good faith and fair dealing, unconscionability, contra proferentem). NEVER cite judicial case names ("X v. Y"), reporter numbers, or Westlaw/LEXIS dockets unless that exact case appears in the Document Context. Do NOT repeat case names from earlier conversation history.
 3. CLEAN FORMATTING: Use clean Markdown headings (###), concise paragraphs, blockquotes (>), and bullet/numbered lists. Avoid raw HTML tags (such as <br>) and avoid complex Markdown tables.
 4. Keep your reasoning authoritative, crisp, and directly actionable.
 
@@ -214,7 +223,7 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
         })
 
         response = llm_gateway.invoke_with_failover(formatted_prompt, estimated_tokens=2500)
-        clean_verdict = _sanitize_docket_citations(str(response.content))
+        clean_verdict = _sanitize_unverified_citations(str(response.content))
 
         return {
             "final_verdict": clean_verdict,
@@ -232,7 +241,7 @@ User's Specific Instruction (EXECUTE THIS EXACTLY):
 CRITICAL CONSTRAINTS:
 1. 'original_text' must be a direct quote from the contract.
 2. If the contract explicitly states a governing law or jurisdiction, you MUST use THAT stated law/jurisdiction. Only use the Default Fallback Jurisdiction if the contract is silent.
-3. CITATION INTEGRITY: Cite verified statutory provisions and established legal doctrines. NEVER guess, fabricate, or output Westlaw (WL) or LEXIS docket numbers.
+3. ZERO CASE-LAW HALLUCINATION POLICY: Cite contract clauses, statutory provisions, and established legal doctrines ONLY. NEVER cite judicial case names ("X v. Y"), reporter numbers, or WL/LEXIS dockets unless explicitly present in the contract.
 4. DO NOT OUTPUT MARKDOWN TABLES OR HTML TAGS IN ANY JSON FIELD. Use standard plain-text paragraphs only.
 
 Recent Conversation History:
@@ -269,7 +278,7 @@ Risk Analysis: {risk_analysis}"""
         resolved_jurisdiction = profile["default_jurisdiction"]
 
     return {
-        "final_verdict": _sanitize_docket_citations(decision.final_verdict),
+        "final_verdict": _sanitize_unverified_citations(decision.final_verdict),
         "risk_level": decision.risk_level,
         "risk_percentage": decision.risk_percentage,
         "confidence_score": decision.confidence_score,
@@ -280,9 +289,9 @@ Risk Analysis: {risk_analysis}"""
         "metadata_jurisdiction": resolved_jurisdiction,
         "metadata_governing_law": decision.metadata_governing_law,
         "original_text": decision.original_text,
-        "xai_analysis": _sanitize_docket_citations(decision.xai_analysis),
+        "xai_analysis": _sanitize_unverified_citations(decision.xai_analysis),
         "safe_alternative": decision.safe_alternative,
-        "strategic_action_plan": _sanitize_docket_citations(decision.strategic_action_plan),
+        "strategic_action_plan": _sanitize_unverified_citations(decision.strategic_action_plan),
         "verification_attempts": state.get("verification_attempts", 0) + 1,
     }
 
