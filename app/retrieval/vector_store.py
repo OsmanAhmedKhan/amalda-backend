@@ -1,5 +1,6 @@
 import os
 import re
+import time
 import logging
 import numpy as np
 import httpx
@@ -31,7 +32,7 @@ def _tokenize_clean(text: str) -> List[str]:
 
 
 class GeminiHTTPEmbeddingFunction:
-    """Lightweight HTTP wrapper for Gemini gemini-embedding-001 (768 dimensions)."""
+    """Lightweight HTTP wrapper for Gemini gemini-embedding-001 (768 dimensions) with rate-limit backoff."""
     def __init__(self, api_key: str):
         self.api_key = api_key
         self.url = (
@@ -54,11 +55,53 @@ class GeminiHTTPEmbeddingFunction:
                 for text in texts
             ]
         }
-        with httpx.Client() as client:
-            response = client.post(self.url, headers=headers, json=payload, timeout=45.0)
-            response.raise_for_status()
-            data = response.json()
-            return [item["values"] for item in data["embeddings"]]
+
+        max_retries = 6
+        last_error: Optional[Exception] = None
+
+        with httpx.Client(timeout=60.0) as client:
+            for attempt in range(1, max_retries + 1):
+                try:
+                    response = client.post(self.url, headers=headers, json=payload)
+
+                    if response.status_code in (429, 503):
+                        retry_after_raw = response.headers.get("retry-after")
+                        if retry_after_raw:
+                            try:
+                                wait_s = max(2.0, min(float(retry_after_raw), 65.0))
+                            except ValueError:
+                                wait_s = min(60.0, 5.0 * (2 ** (attempt - 1)))
+                        else:
+                            wait_s = min(60.0, 5.0 * (2 ** (attempt - 1)))
+
+                        if attempt == max_retries:
+                            response.raise_for_status()
+
+                        logger.warning(
+                            f"⚠️ Gemini embeddings hit {response.status_code} "
+                            f"(attempt {attempt}/{max_retries}). Waiting {wait_s:.1f}s before retry..."
+                        )
+                        time.sleep(wait_s)
+                        continue
+
+                    response.raise_for_status()
+                    data = response.json()
+                    return [item["values"] for item in data["embeddings"]]
+
+                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                    last_error = exc
+                    if attempt == max_retries:
+                        raise
+                    wait_s = min(30.0, 3.0 * attempt)
+                    logger.warning(
+                        f"⚠️ Gemini embeddings network error ({exc}) "
+                        f"(attempt {attempt}/{max_retries}). Retrying in {wait_s:.1f}s..."
+                    )
+                    time.sleep(wait_s)
+
+        if last_error:
+            raise last_error
+        raise RuntimeError("Gemini embedding failed after maximum retries.")
 
 
 class VectorDatabase:
@@ -157,7 +200,7 @@ class VectorDatabase:
                 page_num = node.metadata.get("page_number", node.metadata.get("page", 1))
             page_nums.append(int(page_num))
 
-        batch_size = 50
+        batch_size = 40
         insert_sql = """
             INSERT INTO document_chunks (id, user_id, filename, page_number, content, embedding)
             VALUES (%s, %s, %s, %s, %s, %s::extensions.vector)
@@ -168,7 +211,11 @@ class VectorDatabase:
         """
         with self._get_conn() as conn:
             with conn.cursor() as cur:
-                for i in range(0, len(ids), batch_size):
+                for batch_idx, i in enumerate(range(0, len(ids), batch_size)):
+                    if batch_idx > 0:
+                        # Pace multi-batch embedding calls to stay under Gemini RPM/TPM burst limits
+                        time.sleep(1.5)
+
                     batch_docs = documents[i:i + batch_size]
                     embeddings = self.embedding_fn.embed(batch_docs)
                     for cid, pnum, text_val, vec in zip(
