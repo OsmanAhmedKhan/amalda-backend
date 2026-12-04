@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import logging
+import math
 import zipfile
 import io
 import time
@@ -66,39 +67,104 @@ def secure_mime_sniff_bytes(file_bytes: bytes, filename: str, fallback_mime: str
 
 @router.get("/")
 def list_documents(
-    status_filter: Optional[DocStatus] = Query(None, description="Filter by document status"),
-    skip: int = Query(0, description="Number of records to skip"),
-    limit: int = Query(100, description="Maximum number of records to return"),
+    status_filter: Optional[str] = Query(
+        None,
+        description="Filter by status: ALL, COMPLETED, PROCESSING (or ACTIVE), FAILED",
+    ),
+    search: Optional[str] = Query(None, description="Case-insensitive filename search"),
+    page: Optional[int] = Query(None, ge=1, description="1-based page number"),
+    page_size: Optional[int] = Query(None, ge=1, le=100, description="Items per page"),
+    skip: int = Query(0, ge=0, description="Legacy offset (used if page is not provided)"),
+    limit: int = Query(100, ge=1, le=200, description="Legacy limit (used if page_size is not provided)"),
     current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     user_id = current_user["user_id"]
     try:
-        query = db.query(DocumentRecord).filter(
+        actual_files_in_bucket = supabase_client.list_files(user_id=user_id)
+
+        base_query = db.query(DocumentRecord).filter(
             DocumentRecord.user_id == user_id,
             DocumentRecord.deleted_at == None,
         )
-        if status_filter:
-            query = query.filter(DocumentRecord.status == status_filter)
-        db_records = query.order_by(DocumentRecord.created_at.desc()).offset(skip).limit(limit).all()
+        if actual_files_in_bucket:
+            base_query = base_query.filter(DocumentRecord.filename.in_(actual_files_in_bucket))
 
-        actual_files_in_bucket = supabase_client.list_files(user_id=user_id)
+        # Accurate vault-wide status counts (independent of current page/filter)
+        processing_statuses = [DocStatus.PROCESSING, DocStatus.PENDING]
+        if hasattr(DocStatus, "QUEUED"):
+            processing_statuses.append(getattr(DocStatus, "QUEUED"))
 
-        validated_documents = []
-        for r in db_records:
-            if actual_files_in_bucket and r.filename not in actual_files_in_bucket:
-                continue
-            validated_documents.append({
+        all_count = base_query.count()
+        completed_count = base_query.filter(DocumentRecord.status == DocStatus.COMPLETED).count()
+        processing_count = base_query.filter(DocumentRecord.status.in_(processing_statuses)).count()
+        failed_count = base_query.filter(DocumentRecord.status == DocStatus.FAILED).count()
+
+        # Apply search and status filters for paginated results
+        filtered_query = base_query
+        if search and search.strip():
+            filtered_query = filtered_query.filter(
+                DocumentRecord.filename.ilike(f"%{search.strip()}%")
+            )
+
+        normalized_status = (status_filter or "").strip().upper()
+        if normalized_status and normalized_status != "ALL":
+            if normalized_status == "COMPLETED":
+                filtered_query = filtered_query.filter(DocumentRecord.status == DocStatus.COMPLETED)
+            elif normalized_status in ("PROCESSING", "ACTIVE", "PENDING", "QUEUED"):
+                filtered_query = filtered_query.filter(
+                    DocumentRecord.status.in_(processing_statuses)
+                )
+            elif normalized_status == "FAILED":
+                filtered_query = filtered_query.filter(DocumentRecord.status == DocStatus.FAILED)
+
+        total_filtered = filtered_query.count()
+
+        # Resolve page/page_size vs legacy skip/limit
+        effective_page_size = page_size if page_size is not None else limit
+        total_pages = max(1, math.ceil(total_filtered / effective_page_size)) if effective_page_size else 1
+
+        if page is not None:
+            effective_page = min(page, total_pages)
+            effective_skip = (effective_page - 1) * effective_page_size
+        else:
+            effective_skip = skip
+            effective_page = (effective_skip // effective_page_size) + 1 if effective_page_size else 1
+
+        db_records = (
+            filtered_query
+            .order_by(DocumentRecord.created_at.desc())
+            .offset(effective_skip)
+            .limit(effective_page_size)
+            .all()
+        )
+
+        validated_documents = [
+            {
                 "filename": r.filename,
                 "status": r.status.value if r.status else None,
                 "created_at": r.created_at,
                 "error": r.error_message,
-            })
+            }
+            for r in db_records
+        ]
 
         return {
-            "total_records": len(validated_documents),
-            "skip": skip,
-            "limit": limit,
+            "total": total_filtered,
+            "total_records": total_filtered,
+            "page": effective_page,
+            "page_size": effective_page_size,
+            "total_pages": total_pages,
+            "has_next": effective_page < total_pages,
+            "has_prev": effective_page > 1,
+            "skip": effective_skip,
+            "limit": effective_page_size,
+            "counts": {
+                "all": all_count,
+                "completed": completed_count,
+                "processing": processing_count,
+                "failed": failed_count,
+            },
             "documents": validated_documents,
         }
     except Exception as e:
