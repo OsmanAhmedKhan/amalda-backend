@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import logging
 import math
+import os
 import zipfile
 import io
 import time
@@ -34,6 +35,21 @@ ALLOWED_MIME_TYPES = [
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ]
 
+EXT_MIME_MAP = {
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".csv": "text/plain",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+    ".webp": "image/webp",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
 
 def secure_filename(filename: str) -> str:
     if not filename:
@@ -43,12 +59,31 @@ def secure_filename(filename: str) -> str:
     return filename or "unnamed_file"
 
 
+def resolve_mime_from_filename(filename: str) -> str:
+    ext = os.path.splitext(filename.lower())[1]
+    if ext in EXT_MIME_MAP:
+        return EXT_MIME_MAP[ext]
+    guessed_type, _ = mimetypes.guess_type(filename)
+    return guessed_type or "application/octet-stream"
+
+
 def secure_mime_sniff_bytes(file_bytes: bytes, filename: str, fallback_mime: str) -> str:
+    header = file_bytes[:12]
+
+    if header.startswith(b"%PDF"):
+        return "application/pdf"
+    if header.startswith(b"\x89PNG"):
+        return "image/png"
+    if header.startswith(b"\xff\xd8"):
+        return "image/jpeg"
+    if header.startswith(b"II*\x00") or header.startswith(b"MM\x00*"):
+        return "image/tiff"
+    if header.startswith(b"RIFF") and len(header) >= 12 and header[8:12] == b"WEBP":
+        return "image/webp"
+
     mime = fallback_mime
     if not mime or mime == "application/octet-stream":
-        guessed_type, _ = mimetypes.guess_type(filename)
-        if guessed_type:
-            mime = guessed_type
+        mime = resolve_mime_from_filename(filename)
 
     if mime in ["application/zip", "application/octet-stream", "application/x-zip-compressed"]:
         try:
@@ -274,9 +309,10 @@ def download_document(
     safe_name = secure_filename(filename)
     try:
         file_bytes = supabase_client.get_file_bytes(safe_name, user_id=user_id)
+        media_type = resolve_mime_from_filename(safe_name)
         return StreamingResponse(
             io.BytesIO(file_bytes),
-            media_type="application/pdf",
+            media_type=media_type,
             headers={
                 "Content-Disposition": f'inline; filename="{safe_name}"',
                 "Cache-Control": "no-store",

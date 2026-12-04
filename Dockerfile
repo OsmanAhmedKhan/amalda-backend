@@ -1,4 +1,4 @@
-# Render free tier optimized: Python 3.12 slim, minimal system deps, no tesseract (OCR optional)
+# Render optimized: Python 3.12 slim + tesseract-ocr for PNG/JPG/TIFF/WEBP OCR
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -7,10 +7,11 @@ ENV MALLOC_ARENA_MAX=2
 ENV OMP_NUM_THREADS=1
 ENV PORT=8000
 
-# Minimal system deps: libpq for psycopg, curl for healthcheck. No tesseract-ocr (OCR optional).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     curl \
+    tesseract-ocr \
+    tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -22,7 +23,6 @@ COPY . .
 
 RUN mkdir -p /app/logs
 
-# Render provides $PORT dynamically
 EXPOSE $PORT
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
