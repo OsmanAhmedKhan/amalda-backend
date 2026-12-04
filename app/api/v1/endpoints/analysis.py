@@ -19,6 +19,8 @@ from app.services.memory_service import memory_service
 logger = logging.getLogger("AMALDA_API")
 router = APIRouter()
 
+_GENERIC_LAW_VALUES = {"", "unknown", "standard contract law", "not specified", "local jurisdiction"}
+
 
 def _extract_text(value: Any) -> str:
     if value is None:
@@ -32,6 +34,52 @@ def _extract_text(value: Any) -> str:
     if hasattr(value, "content"):
         return _extract_text(value.content)
     return str(value)
+
+
+def _extract_thread_contract_metadata(db: Session, thread_id: str) -> str:
+    """
+    Reads the most recent audit metadata (parties, jurisdiction, governing law) saved
+    on this thread so follow-up Deep Dive queries never lose the contract's governing law.
+    """
+    ai_rows = (
+        db.query(ChatMessage)
+        .filter(ChatMessage.thread_id == thread_id, ChatMessage.role == "ai")
+        .order_by(desc(ChatMessage.created_at))
+        .limit(15)
+        .all()
+    )
+
+    for row in ai_rows:
+        if not row.citations:
+            continue
+        try:
+            meta = json.loads(row.citations)
+        except Exception:
+            continue
+        if not isinstance(meta, dict):
+            continue
+
+        gov_law = str(meta.get("metadata_governing_law") or "").strip()
+        jurisdiction = str(meta.get("metadata_jurisdiction") or "").strip()
+        parties = str(meta.get("metadata_parties") or "").strip()
+
+        has_law = gov_law.lower() not in _GENERIC_LAW_VALUES
+        has_jurisdiction = jurisdiction.lower() not in _GENERIC_LAW_VALUES
+        if has_law or has_jurisdiction:
+            lines = ["CONFIRMED CONTRACT METADATA (FROM THIS DOCUMENT):"]
+            if parties and parties.lower() not in _GENERIC_LAW_VALUES and parties.lower() != "unknown parties":
+                lines.append(f"- Parties: {parties}")
+            if has_jurisdiction:
+                lines.append(f"- Explicit Contract Jurisdiction: {jurisdiction}")
+            if has_law:
+                lines.append(f"- Explicit Contract Governing Law: {gov_law}")
+            lines.append(
+                "Use this confirmed governing law and jurisdiction for your analysis; "
+                "do NOT switch to the fallback jurisdiction."
+            )
+            return "\n".join(lines)
+
+    return ""
 
 
 def _retrieve_context_and_history(
@@ -73,6 +121,8 @@ def _retrieve_context_and_history(
             {"role": m.role, "content": _extract_text(m.content)}
             for m in reversed(recent)
         ]
+
+        contract_metadata_header = _extract_thread_contract_metadata(db, thread_id)
 
         past_context = memory_service.get_relevant_past_context(
             db, user_id=user_id, current_thread_id=thread_id, query=query, limit=3
@@ -131,9 +181,14 @@ def _retrieve_context_and_history(
             }
         )
 
-    evidence_text = "\n\n".join(evidence_chunks)
+    sections = []
+    if contract_metadata_header:
+        sections.append(contract_metadata_header)
     if past_context:
-        evidence_text = past_context + "\n\n" + evidence_text
+        sections.append(past_context)
+    sections.append("\n\n".join(evidence_chunks))
+
+    evidence_text = "\n\n".join(sections)
 
     return thread_id, evidence_text, conversation_history, sources_payload
 
