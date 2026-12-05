@@ -153,5 +153,31 @@ class SupabaseClient:
                     }
         return None
 
+    # ---------------------------------------------------------
+    # ROOT ADMIN: SUPABASE AUTH & FULL STORAGE PURGE
+    # ---------------------------------------------------------
+
+    def list_auth_users(self) -> list[dict]:
+        url = f"{self.base_url}/auth/v1/admin/users?page=1&per_page=1000"
+        with httpx.Client(timeout=30.0) as client:
+            resp = client.get(url, headers=self.headers)
+            resp.raise_for_status()
+            data = resp.json()
+            return data.get("users", []) if isinstance(data, dict) else []
+
+    def delete_auth_user(self, user_id: str) -> None:
+        url = f"{self.base_url}/auth/v1/admin/users/{user_id}"
+        with httpx.Client(timeout=30.0) as client:
+            resp = client.delete(url, headers=self.headers)
+            resp.raise_for_status()
+
+    def delete_all_user_files(self, user_id: str) -> int:
+        files = self.list_files(user_id=user_id)
+        deleted = 0
+        for fname in files:
+            self.delete_file(fname, user_id=user_id)
+            deleted += 1
+        return deleted
+
 
 supabase_client = SupabaseClient()

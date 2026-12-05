@@ -250,6 +250,17 @@ class VectorDatabase:
             conn.commit()
         return deleted
 
+    def delete_user_embeddings(self, user_id: str) -> int:
+        with self._get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "DELETE FROM document_chunks WHERE user_id = %s",
+                    (user_id,),
+                )
+                deleted = cur.rowcount
+            conn.commit()
+        return deleted
+
     def search(
         self,
         query: str,

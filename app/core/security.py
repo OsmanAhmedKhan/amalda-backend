@@ -2,12 +2,14 @@ import os
 import logging
 import jwt
 from jwt import PyJWKClient
-from fastapi import Security, HTTPException, status
+from fastapi import Security, HTTPException, status, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.security.api_key import APIKeyHeader
 from app.core.config import settings
 
 logger = logging.getLogger("AMALDA_API")
+
+ROOT_ADMIN_EMAIL = "gdtotremux@gmail.com"
 
 # 1. API Key Auth (Internal / Postman testing)
 API_KEY = os.getenv("API_KEY", "amalda_secure_api_key_2026")
@@ -68,3 +70,15 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or untrusted authentication token.",
         )
+
+
+def require_root_admin(current_user: dict = Depends(get_current_user)) -> dict:
+    """Strictly restricts root admin endpoints to the single authorized root email."""
+    email = (current_user.get("email") or "").strip().lower()
+    if email != ROOT_ADMIN_EMAIL:
+        logger.warning(f"🚨 ROOT ADMIN ACCESS DENIED for email: {email or 'unknown'}")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Root administrator privileges required.",
+        )
+    return current_user
