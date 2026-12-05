@@ -1,10 +1,13 @@
+import io
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.security import require_root_admin, ROOT_ADMIN_EMAIL
 from app.core.supabase_client import supabase_client
+from app.api.v1.endpoints.documents import resolve_mime_from_filename
 from app.db.session import get_db
 from app.db.models import (
     DocumentRecord,
@@ -41,7 +44,6 @@ def get_admin_overview(
         except Exception:
             total_chunks = 0
 
-        # Map user_id -> email, doc counts, thread counts
         email_by_id: dict[str, str] = {}
         doc_count_by_user: dict[str, int] = {}
         thread_count_by_user: dict[str, int] = {}
@@ -79,14 +81,13 @@ def get_admin_overview(
                 "thread_count": thread_count_by_user.get(uid, 0),
             })
 
-        # Sort newest users first
         users_payload.sort(key=lambda x: x.get("created_at") or "", reverse=True)
 
         docs_payload = [
             {
                 "id": d.id,
                 "user_id": d.user_id,
-                "owner_email": email_by_id.get(d.user_id or "", "Unknown / Orphaned"),
+                "owner_email": email_by_id.get(d.user_id or "", "Unknown"),
                 "filename": d.filename,
                 "status": d.status.value if d.status else "UNKNOWN",
                 "error_message": d.error_message,
@@ -122,6 +123,59 @@ def get_admin_overview(
         raise HTTPException(status_code=500, detail=f"Failed to load admin overview: {str(e)}")
 
 
+@router.get("/documents/{doc_id}/download")
+def admin_download_document(
+    doc_id: int,
+    admin_user: dict = Depends(require_root_admin),
+    db: Session = Depends(get_db),
+):
+    """Stream any user's original file bytes for inspection in the AMALDA Secure Viewer."""
+    record = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
+    if not record:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    try:
+        file_bytes = supabase_client.get_file_bytes(record.filename, user_id=record.user_id)
+        media_type = resolve_mime_from_filename(record.filename)
+        return StreamingResponse(
+            io.BytesIO(file_bytes),
+            media_type=media_type,
+            headers={
+                "Content-Disposition": f'inline; filename="{record.filename}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    except Exception as e:
+        logger.error(f"[Admin] Failed to stream doc_id={doc_id}: {e}")
+        raise HTTPException(status_code=404, detail=f"File not found in storage: {str(e)}")
+
+
+@router.get("/documents/{doc_id}/chunks")
+def admin_get_document_chunks(
+    doc_id: int,
+    request: Request,
+    admin_user: dict = Depends(require_root_admin),
+    db: Session = Depends(get_db),
+):
+    """Return extracted text chunks for any user's document (for Office, TXT, and TIFF viewer)."""
+    record = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
+    if not record:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    try:
+        vector_db = request.app.state.db
+        chunks = vector_db.get_chunks_by_filename(record.filename, user_id=record.user_id)
+        return {
+            "doc_id": doc_id,
+            "filename": record.filename,
+            "total_chunks": len(chunks),
+            "chunks": chunks,
+        }
+    except Exception as e:
+        logger.error(f"[Admin] Failed to fetch chunks for doc_id={doc_id}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.delete("/documents/{doc_id}")
 def hard_delete_document(
     doc_id: int,
@@ -138,17 +192,14 @@ def hard_delete_document(
     owner_id = record.user_id
 
     try:
-        # 1. Permanently delete object from Supabase Storage
         supabase_client.delete_file(filename, user_id=owner_id)
 
-        # 2. Permanently purge pgvector embeddings
         purged_chunks = 0
         if request.app.state.db:
             purged_chunks = request.app.state.db.delete_document_embeddings(
                 filename, user_id=owner_id
             )
 
-        # 3. Purge document_memories & ingestion_jobs
         db.query(DocumentMemory).filter(
             DocumentMemory.filename == filename,
             DocumentMemory.user_id == owner_id,
@@ -159,7 +210,6 @@ def hard_delete_document(
             {"fname": filename},
         )
 
-        # 4. Hard-delete DocumentRecord (cascades AnalysisJob & WorkUnit)
         db.delete(record)
         db.commit()
 
@@ -195,15 +245,12 @@ def hard_delete_user(
         )
 
     try:
-        # 1. Purge all user files from Supabase Storage
         storage_files_deleted = supabase_client.delete_all_user_files(user_id)
 
-        # 2. Purge all user pgvector chunks
         chunks_purged = 0
         if request.app.state.db:
             chunks_purged = request.app.state.db.delete_user_embeddings(user_id)
 
-        # 3. Hard-delete all SQL records owned by user
         user_docs = db.query(DocumentRecord).filter(DocumentRecord.user_id == user_id).all()
         docs_deleted = len(user_docs)
         for doc in user_docs:
@@ -228,7 +275,6 @@ def hard_delete_user(
         )
         db.commit()
 
-        # 4. Permanently delete account from Supabase Auth (auth.users)
         supabase_client.delete_auth_user(user_id)
 
         logger.warning(
