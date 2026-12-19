@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import json
 import time
@@ -26,11 +27,38 @@ def _extract_text(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, str):
+        stripped = value.strip()
+        # Unwrap stringified Gemini / LangChain content blocks: "[{'type': 'text', 'text': '...', 'extras': ...}]"
+        if (stripped.startswith("[{") and stripped.endswith("}]")) or (
+            stripped.startswith("{") and stripped.endswith("}") and "'text'" in stripped
+        ):
+            try:
+                parsed = ast.literal_eval(stripped)
+                if isinstance(parsed, (list, dict)):
+                    return _extract_text(parsed)
+            except Exception:
+                pass
         return value
+    if isinstance(value, dict):
+        if value.get("type") == "thinking":
+            return ""
+        if "text" in value:
+            return _extract_text(value["text"])
+        return ""
     if isinstance(value, list):
-        return "\n".join(
-            [str(item.get("text", item)) if isinstance(item, dict) else str(item) for item in value]
-        )
+        parts: list[str] = []
+        for item in value:
+            if isinstance(item, dict):
+                if item.get("type") == "thinking":
+                    continue
+                text = _extract_text(item.get("text", ""))
+                if text:
+                    parts.append(text)
+            else:
+                text = _extract_text(item)
+                if text:
+                    parts.append(text)
+        return "\n".join(parts)
     if hasattr(value, "content"):
         return _extract_text(value.content)
     return str(value)
@@ -311,7 +339,7 @@ def get_analysis_history(
         item: dict[str, Any] = {
             "id": str(row.id),
             "role": role,
-            "content": row.content,
+            "content": _extract_text(row.content),
         }
         if role == "assistant" and row.citations:
             try:
@@ -526,10 +554,10 @@ async def analyze_query_stream(
                     "metadata_governing_law": str(
                         final_state.get("metadata_governing_law", "Standard Contract Law")
                     ),
-                    "original_text": str(final_state.get("original_text", "")),
-                    "xai_analysis": str(final_state.get("xai_analysis", "")),
-                    "safe_alternative": str(final_state.get("safe_alternative", "")),
-                    "strategic_action_plan": str(final_state.get("strategic_action_plan", "")),
+                    "original_text": _extract_text(final_state.get("original_text", "")),
+                    "xai_analysis": _extract_text(final_state.get("xai_analysis", "")),
+                    "safe_alternative": _extract_text(final_state.get("safe_alternative", "")),
+                    "strategic_action_plan": _extract_text(final_state.get("strategic_action_plan", "")),
                     "sources": sources,
                     "isRiskReport": True,
                 }
