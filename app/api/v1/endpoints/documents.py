@@ -6,7 +6,6 @@ import os
 import zipfile
 import io
 import time
-import mimetypes
 import re
 from typing import Optional
 from fastapi import APIRouter, UploadFile, File, HTTPException, Request, Depends, Query
@@ -24,16 +23,11 @@ from app.core.supabase_client import supabase_client
 logger = logging.getLogger("AMALDA_API")
 router = APIRouter()
 
-MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB Limit
+MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024          # 10 MB upload cap
+MAX_OPENXML_UNCOMPRESSED_BYTES = 50 * 1024 * 1024  # 50 MB zip-bomb cap
+READ_CHUNK_BYTES = 256 * 1024                   # 256 KB streaming read chunk
 
-ALLOWED_MIME_TYPES = [
-    "application/pdf",
-    "text/plain", "inode/x-empty", "application/csv",
-    "image/jpeg", "image/png", "image/tiff", "image/webp",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-]
+SUPPORTED_FORMATS_LABEL = "PDF, DOCX, XLSX, PPTX, TXT, CSV, PNG, JPG, TIFF, or WEBP"
 
 EXT_MIME_MAP = {
     ".pdf": "application/pdf",
@@ -50,54 +44,176 @@ EXT_MIME_MAP = {
     ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 }
 
+OPENXML_REQUIRED_MEMBER = {
+    ".docx": "word/document.xml",
+    ".xlsx": "xl/workbook.xml",
+    ".pptx": "ppt/presentation.xml",
+}
 
-def secure_filename(filename: str) -> str:
+
+def secure_filename(filename: Optional[str]) -> str:
     if not filename:
         return ""
-    filename = re.sub(r"[^A-Za-z0-9_.-]", "_", filename)
-    filename = filename.strip(" .")
-    return filename or "unnamed_file"
+    base = os.path.basename(filename)
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", base).strip(" .")
+    return cleaned or "unnamed_file"
 
 
 def resolve_mime_from_filename(filename: str) -> str:
     ext = os.path.splitext(filename.lower())[1]
-    if ext in EXT_MIME_MAP:
-        return EXT_MIME_MAP[ext]
-    guessed_type, _ = mimetypes.guess_type(filename)
-    return guessed_type or "application/octet-stream"
+    return EXT_MIME_MAP.get(ext, "application/octet-stream")
 
 
-def secure_mime_sniff_bytes(file_bytes: bytes, filename: str, fallback_mime: str) -> str:
-    header = file_bytes[:12]
+def _looks_like_plain_text(file_bytes: bytes) -> bool:
+    sample = file_bytes[:8192]
+    if not sample:
+        return False
 
-    if header.startswith(b"%PDF"):
+    # Reject disguised binary headers
+    if (
+        sample.startswith(b"%PDF-")
+        or sample.startswith(b"\x89PNG\r\n\x1a\n")
+        or sample.startswith(b"\xff\xd8\xff")
+        or sample.startswith(b"PK\x03\x04")
+        or sample.startswith(b"MZ")
+        or sample.startswith(b"\x7fELF")
+    ):
+        return False
+
+    # Allow UTF-16 with BOM
+    if sample.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return True
+
+    # Reject NUL bytes (binary content)
+    if b"\x00" in sample:
+        return False
+
+    control_bytes = sum(1 for b in sample if b < 9 or (13 < b < 32))
+    return (control_bytes / len(sample)) < 0.05
+
+
+def validate_and_resolve_mime(file_bytes: bytes, safe_name: str) -> str:
+    """
+    Strict defense-in-depth file validation:
+    1. Rejects empty files.
+    2. Enforces strict extension allowlist (blocks .zip, .html, .js, .exe, .doc, etc.).
+    3. Verifies actual magic-byte file signature matches the declared extension.
+    4. Validates OpenXML internal structure & enforces zip-bomb uncompressed size cap.
+    """
+    if not file_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail="This file is empty. Please upload a document with readable content.",
+        )
+
+    ext = os.path.splitext(safe_name.lower())[1]
+    if ext not in EXT_MIME_MAP:
+        raise HTTPException(
+            status_code=415,
+            detail=f"This file format is not supported. Please upload a {SUPPORTED_FORMATS_LABEL} file.",
+        )
+
+    header = file_bytes[:16]
+
+    if ext == ".pdf":
+        if not header.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=415,
+                detail="Invalid PDF file. Please upload a valid PDF document.",
+            )
         return "application/pdf"
-    if header.startswith(b"\x89PNG"):
+
+    if ext == ".png":
+        if not header.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise HTTPException(
+                status_code=415,
+                detail="Invalid PNG image. Please upload a valid PNG file.",
+            )
         return "image/png"
-    if header.startswith(b"\xff\xd8"):
+
+    if ext in (".jpg", ".jpeg"):
+        if not header.startswith(b"\xff\xd8\xff"):
+            raise HTTPException(
+                status_code=415,
+                detail="Invalid JPEG image. Please upload a valid JPG or JPEG file.",
+            )
         return "image/jpeg"
-    if header.startswith(b"II*\x00") or header.startswith(b"MM\x00*"):
+
+    if ext in (".tif", ".tiff"):
+        if not (header.startswith(b"II*\x00") or header.startswith(b"MM\x00*")):
+            raise HTTPException(
+                status_code=415,
+                detail="Invalid TIFF image. Please upload a valid TIFF file.",
+            )
         return "image/tiff"
-    if header.startswith(b"RIFF") and len(header) >= 12 and header[8:12] == b"WEBP":
+
+    if ext == ".webp":
+        if not (header.startswith(b"RIFF") and len(header) >= 12 and header[8:12] == b"WEBP"):
+            raise HTTPException(
+                status_code=415,
+                detail="Invalid WEBP image. Please upload a valid WEBP file.",
+            )
         return "image/webp"
 
-    mime = fallback_mime
-    if not mime or mime == "application/octet-stream":
-        mime = resolve_mime_from_filename(filename)
-
-    if mime in ["application/zip", "application/octet-stream", "application/x-zip-compressed"]:
+    if ext in OPENXML_REQUIRED_MEMBER:
+        if not header.startswith(b"PK\x03\x04"):
+            raise HTTPException(
+                status_code=415,
+                detail=f"Invalid {ext.upper()} file. Please upload a valid Office document.",
+            )
+        required_member = OPENXML_REQUIRED_MEMBER[ext]
         try:
             with zipfile.ZipFile(io.BytesIO(file_bytes), "r") as zf:
-                namelist = zf.namelist()
-                if "word/document.xml" in namelist:
-                    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                elif "xl/workbook.xml" in namelist:
-                    return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                elif "ppt/presentation.xml" in namelist:
-                    return "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                infos = zf.infolist()
+                total_uncompressed = sum(info.file_size for info in infos)
+                if total_uncompressed > MAX_OPENXML_UNCOMPRESSED_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="Document uncompressed content exceeds safety limits.",
+                    )
+                namelist = {info.filename for info in infos}
+                if required_member not in namelist:
+                    raise HTTPException(
+                        status_code=415,
+                        detail=f"This file is not a valid {ext.upper()} document. Please upload a {SUPPORTED_FORMATS_LABEL} file.",
+                    )
+        except HTTPException:
+            raise
         except zipfile.BadZipFile:
-            pass
-    return mime or "application/octet-stream"
+            raise HTTPException(
+                status_code=415,
+                detail=f"Corrupted {ext.upper()} file. Please re-save and upload again.",
+            )
+        return EXT_MIME_MAP[ext]
+
+    if ext in (".txt", ".csv"):
+        if not _looks_like_plain_text(file_bytes):
+            raise HTTPException(
+                status_code=415,
+                detail="This text file contains unsupported binary data. Please upload a valid UTF-8 text or CSV document.",
+            )
+        return "text/plain"
+
+    raise HTTPException(
+        status_code=415,
+        detail=f"This file format is not supported. Please upload a {SUPPORTED_FORMATS_LABEL} file.",
+    )
+
+
+async def _read_upload_bounded(file: UploadFile, max_bytes: int) -> bytes:
+    """Streams UploadFile in bounded chunks to prevent OOM on oversized uploads."""
+    buf = bytearray()
+    while True:
+        chunk = await file.read(READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        buf.extend(chunk)
+        if len(buf) > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail="File is too large. Maximum allowed size is 10 MB.",
+            )
+    return bytes(buf)
 
 
 @router.get("/")
@@ -125,7 +241,6 @@ def list_documents(
         if actual_files_in_bucket:
             base_query = base_query.filter(DocumentRecord.filename.in_(actual_files_in_bucket))
 
-        # Accurate vault-wide status counts (independent of current page/filter)
         processing_statuses = [DocStatus.PROCESSING, DocStatus.PENDING]
         if hasattr(DocStatus, "QUEUED"):
             processing_statuses.append(getattr(DocStatus, "QUEUED"))
@@ -135,7 +250,6 @@ def list_documents(
         processing_count = base_query.filter(DocumentRecord.status.in_(processing_statuses)).count()
         failed_count = base_query.filter(DocumentRecord.status == DocStatus.FAILED).count()
 
-        # Apply search and status filters for paginated results
         filtered_query = base_query
         if search and search.strip():
             filtered_query = filtered_query.filter(
@@ -155,7 +269,6 @@ def list_documents(
 
         total_filtered = filtered_query.count()
 
-        # Resolve page/page_size vs legacy skip/limit
         effective_page_size = page_size if page_size is not None else limit
         total_pages = max(1, math.ceil(total_filtered / effective_page_size)) if effective_page_size else 1
 
@@ -204,7 +317,7 @@ def list_documents(
         }
     except Exception as e:
         logger.error(f"Failed to list documents: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Unable to load documents right now.")
 
 
 @router.get("/{filename}/status")
@@ -259,7 +372,8 @@ def get_document_chunks(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Failed to fetch chunks for {safe_name}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Unable to load document text.")
 
 
 @router.delete("/{filename}")
@@ -297,7 +411,8 @@ def delete_document(
         raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Failed to delete document {safe_name}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Unable to delete document right now.")
 
 
 @router.get("/{filename}/download")
@@ -315,12 +430,13 @@ def download_document(
             media_type=media_type,
             headers={
                 "Content-Disposition": f'inline; filename="{safe_name}"',
-                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "private, no-store",
             },
         )
     except Exception as e:
         logger.error(f"Failed to stream document {safe_name} for user {user_id}: {e}")
-        raise HTTPException(status_code=404, detail=f"File not found in Supabase Storage: {str(e)}")
+        raise HTTPException(status_code=404, detail="Document file not found.")
 
 
 def _persist_uploaded_document(
@@ -367,13 +483,16 @@ def _persist_uploaded_document(
     except IntegrityError as e:
         db.rollback()
         logger.error(f"Database Integrity Error during upload: {e}")
-        raise HTTPException(status_code=500, detail="Database constraint violation. Please try renaming the file.")
+        raise HTTPException(
+            status_code=500,
+            detail="A document with this name could not be saved. Please rename the file and try again.",
+        )
     except HTTPException:
         raise
     except Exception as e:
         db.rollback()
-        logger.error(f"Upload Crash: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Upload Crash: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Unable to process upload right now. Please try again.")
     finally:
         db.close()
 
@@ -387,15 +506,11 @@ async def upload_document(
 ):
     user_id = current_user["user_id"]
     safe_name = secure_filename(file.filename)
-    file_bytes = await file.read()
 
-    if len(file_bytes) > MAX_FILE_SIZE_BYTES:
-        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
+    if not safe_name or safe_name == "unnamed_file":
+        raise HTTPException(status_code=400, detail="Invalid filename.")
 
-    mime_type = secure_mime_sniff_bytes(file_bytes, safe_name, file.content_type)
-    is_text = mime_type.startswith("text/") or mime_type in ["inode/x-empty", "application/csv"]
-
-    if mime_type not in ALLOWED_MIME_TYPES and not is_text:
-        raise HTTPException(status_code=415, detail=f"Unsupported or unsafe file format: {mime_type}")
+    file_bytes = await _read_upload_bounded(file, MAX_FILE_SIZE_BYTES)
+    mime_type = validate_and_resolve_mime(file_bytes, safe_name)
 
     return await asyncio.to_thread(_persist_uploaded_document, user_id, safe_name, file_bytes, mime_type)
