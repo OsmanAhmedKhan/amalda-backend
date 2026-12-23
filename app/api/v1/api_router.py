@@ -19,10 +19,4 @@ async def api_v1_root():
         "version": settings.VERSION,
         "status": "healthy",
         "api_version": "v1",
-        "endpoints": {
-            "documents": "/api/v1/documents/",
-            "analyze": "/api/v1/analyze",
-            "admin": "/api/v1/admin/overview",
-            "health": "/health",
-        },
     }

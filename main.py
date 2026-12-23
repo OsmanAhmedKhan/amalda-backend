@@ -1,10 +1,11 @@
 import os
+import hmac
 import uuid
 import logging
 import asyncio
 import contextvars
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends, HTTPException, Request, Response
+from fastapi import FastAPI, Depends, HTTPException, Header, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 import uvicorn
@@ -18,18 +19,20 @@ os.makedirs("./logs", exist_ok=True)
 
 request_id_context_var = contextvars.ContextVar("request_id", default="SYSTEM")
 
+
 class RequestIDFilter(logging.Filter):
     def filter(self, record):
         record.request_id = request_id_context_var.get()
         return True
+
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] - [ReqID: %(request_id)s] - %(message)s",
     handlers=[
         logging.FileHandler("./logs/amalda_backend.log", encoding="utf-8"),
-        logging.StreamHandler()
-    ]
+        logging.StreamHandler(),
+    ],
 )
 
 for handler in logging.root.handlers:
@@ -47,6 +50,11 @@ from app.retrieval.vector_store import VectorDatabase
 from app.parsers.pdf_parser import LegalDocumentParser
 from app.agents.graph import build_agent_graph
 from app.workers.db_queue import document_worker_loop, sweep_orphaned_tasks
+
+IS_PRODUCTION = (
+    os.getenv("ENVIRONMENT", "production").strip().lower() == "production"
+    or bool(os.getenv("RENDER"))
+)
 
 
 async def resilient_worker_launcher(app_state):
@@ -88,11 +96,15 @@ async def lifespan(app: FastAPI):
     app.state.agent_graph = None
 
 
+# Disable /docs, /redoc, and /openapi.json in production (Audit 10.3)
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Enterprise Backend for Multi-Agent Legal Document Analysis",
     version=settings.VERSION,
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
 
 
@@ -105,6 +117,9 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
         try:
             response: Response = await call_next(request)
             response.headers["X-Request-ID"] = request_id
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "no-referrer"
             return response
         finally:
             request_id_context_var.reset(token)
@@ -112,20 +127,33 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(RequestIDMiddleware)
 
+# Strict exact-origin CORS allowlist — never allow "*" with credentials (Audit 6.2)
+default_origins = (
+    "https://amaldalegal.pages.dev"
+    if IS_PRODUCTION
+    else "https://amaldalegal.pages.dev,http://localhost:3000,http://127.0.0.1:3000"
+)
+raw_origins = os.getenv("ALLOWED_ORIGINS", default_origins).split(",")
 allowed_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000"
-    ).split(",")
+    origin.strip().rstrip("/")
+    for origin in raw_origins
+    if origin.strip() and origin.strip() != "*"
 ]
+if not allowed_origins:
+    allowed_origins = ["https://amaldalegal.pages.dev"]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"],
-    allow_headers=["*"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-API-Key",
+        "X-Request-ID",
+        "Accept",
+    ],
 )
 
 app.state.limiter = limiter
@@ -148,9 +176,16 @@ async def health_check():
     }
 
 
-# --- DEEP DEPENDENCY CHECK (Manual Diagnostics Only) ---
-@app.get("/health/deep", summary="Deep Dependency Health Check")
-def deep_health_check(db: Session = Depends(get_db)):
+# --- DEEP DEPENDENCY CHECK (Protected by X-API-Key — Audit 3.6) ---
+@app.get("/health/deep", summary="Deep Dependency Health Check", include_in_schema=False)
+def deep_health_check(
+    db: Session = Depends(get_db),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    expected_key = os.getenv("AMALDA_BACKEND_API_KEY") or getattr(settings, "API_KEY", None)
+    if not expected_key or not x_api_key or not hmac.compare_digest(x_api_key, expected_key):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
     health_status = {
         "system": settings.PROJECT_NAME,
         "version": "v1",

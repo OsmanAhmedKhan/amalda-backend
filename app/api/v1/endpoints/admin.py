@@ -120,7 +120,7 @@ def get_admin_overview(
         }
     except Exception as e:
         logger.error(f"[Admin] Overview fetch failed: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to load admin overview: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to load admin overview.")
 
 
 @router.get("/documents/{doc_id}/download")
@@ -142,12 +142,13 @@ def admin_download_document(
             media_type=media_type,
             headers={
                 "Content-Disposition": f'inline; filename="{record.filename}"',
-                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "private, no-store",
             },
         )
     except Exception as e:
         logger.error(f"[Admin] Failed to stream doc_id={doc_id}: {e}")
-        raise HTTPException(status_code=404, detail=f"File not found in storage: {str(e)}")
+        raise HTTPException(status_code=404, detail="Document file not found in storage.")
 
 
 @router.get("/documents/{doc_id}/chunks")
@@ -173,7 +174,7 @@ def admin_get_document_chunks(
         }
     except Exception as e:
         logger.error(f"[Admin] Failed to fetch chunks for doc_id={doc_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Unable to load document chunks.")
 
 
 @router.delete("/documents/{doc_id}")
@@ -227,7 +228,7 @@ def hard_delete_document(
     except Exception as e:
         db.rollback()
         logger.error(f"[Admin] Hard delete document failed: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Hard delete failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete document.")
 
 
 @router.delete("/users/{user_id}")
@@ -296,4 +297,4 @@ def hard_delete_user(
     except Exception as e:
         db.rollback()
         logger.error(f"[Admin] Hard delete user failed: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"User hard delete failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete user account.")
